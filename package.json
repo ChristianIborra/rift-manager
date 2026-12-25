@@ -1,0 +1,12 @@
+{
+  "name": "rift-manager",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Juego de gestión de un equipo de esports",
+  "scripts": {
+    "preparar": "node herramientas/preparar.mjs",
+    "windows": "node herramientas/preparar.mjs && node herramientas/windows.mjs"
+  },
+  "config": { "electron": "45.8.2" },
+  "devDependencies": { "extract-zip": "^2.0.1", "resedit": "^2.0.0" }
+}

@@ -1,0 +1,9 @@
+RIFT MANAGER
+
+1. Extrae TODA la carpeta del .zip (boton derecho, Extraer todo).
+2. Abre "Rift Manager.exe".
+3. Si Windows avisa de que protegio tu PC: Mas informacion > Ejecutar de todas formas. Sale porque el programa no lleva firma digital.
+
+Tus imagenes (opcional): deja retratos, logos y el mapa en Documentos\Rift Manager\imagenes, o arrastra el .zip a la ventana del juego.
+
+Proyecto de fans, gratuito. No tiene relacion con Riot Games ni con los clubes, jugadores o ligas, que no lo respaldan ni patrocinan.

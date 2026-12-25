@@ -1,0 +1,7 @@
+node_modules/
+build/
+*.zip
+*.rmimg
+# Imágenes cargadas por cada jugador: no se suben
+imagenes/
+map11.png

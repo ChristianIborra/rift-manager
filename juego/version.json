@@ -1,0 +1,7 @@
+{
+  "version": "2.1.0",
+  "programa": 1,
+  "novedades": [
+    "El juego se actualiza solo desde GitHub: avisa al abrirse y conserva tus partidas."
+  ]
+}

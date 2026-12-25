@@ -17,6 +17,16 @@ npm run windows
 
 El programa queda en `build/Rift Manager`. Para repartirlo, comprime esa carpeta entera.
 
+## Sacar una versión nueva
+
+Los programas ya instalados se actualizan solos desde la rama `main`. El repositorio tiene que ser público.
+
+1. Cambia lo que quieras dentro de `juego/`.
+2. **Al final**, sube el número de `version` en `juego/version.json` (por ejemplo, de `2.1.0` a `2.2.0`) y escribe las `novedades`.
+3. En unos minutos, el juego avisará a cada jugador la próxima vez que lo abra.
+
+El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se reparten así: hay que crear el programa otra vez, subir `programa` en `juego/version.json` y `PROGRAMA` en `escritorio/actualizar.js`, y publicar el zip en Releases.
+
 ## Carpetas
 
 | Carpeta | Contenido |

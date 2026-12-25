@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.1.0
+
+- El programa de Windows busca versiones nuevas al abrirse y se actualiza desde este repositorio.
+- Botón «Buscar actualizaciones» y número de versión en Ajustes.
+- Si una versión nueva no arranca, vuelve sola a la anterior. Las partidas y las imágenes se conservan.
+
 ## 2.0.0
 
 - Formatos y calendario de cada competición, con playoffs en la clasificación final.

@@ -163,3 +163,17 @@ document.addEventListener('keydown', e => {
 $('#crowd').innerHTML = Array.from({ length: 74 }, (_, i) => { const r = i < 34 ? 0 : 1, x = (r ? i - 34 : i) * (r ? 31 : 36.5) + (i * 37 % 13), y = (r ? 446 : 424) + (i * 53 % 11); return `<path d="M${x - 17} 480v-${480 - y - 10}q0-14 17-14t17 14V480z" fill="${r ? '#061517' : '#0b2529'}"/><circle cx="${x}" cy="${y - 12}" r="10" fill="${r ? '#061517' : '#0b2529'}"/>${i % 6 === 2 ? `<path d="M${x + 10} ${y - 6}l5-30" stroke="${i % 4 ? '#ff6242' : '#74cdc6'}" stroke-width="5" stroke-linecap="round"/>` : ''}` }).join('');
 { const boot = d => { applySet(); title(); if (d?.slot && best(d.slot)) A.load(d.slot) }, hot = window.claude?.hot; hot?.snapshot?.(() => ({ slot: G ? slot : 0 })); if (hot?.ready) hot.ready(boot); else boot(hot?.data) }
 if (APP) { if (SET.full) APP.full(true); else if (SET.size !== 'auto') APP.size(SET.size) } initImg(); initCloud(); initDesk();
+// ---------- Actualizaciones (solo en el programa de Windows) ----------
+function updDlg(u) { dlg(`<div class="g"><h2>Hay una versión nueva: ${E(u.version)}</h2><p class="dim">Tienes la ${E(u.actual)}. ${u.zip ? 'Esta vez hay que descargar el programa entero desde GitHub.' : 'Tus partidas y tus imágenes se conservan.'}</p>${u.novedades.length ? `<ul style="margin:0;padding-left:20px">${u.novedades.map(n => `<li>${E(n)}</li>`).join('')}</ul>` : ''}<p id="upd-p" class="dim" role="status"></p><div class="row">${B(u.zip ? 'Abrir la descarga' : 'Actualizar', u.zip ? 'updz' : 'updg', '', 'hot')}${B('Ahora no', 'close')}</div></div>`, 1) }
+async function updFind(quiet) {
+  const u = await APP.buscar(); if (u.error) { if (!quiet) toast(u.error, 1); return } if (!u.hay) { if (!quiet) toast('Ya tienes la última versión.'); return }
+  if (quiet && (G || MS || $('#dlg').open)) return toast(`Hay una versión nueva, la ${u.version}. Está en Ajustes.`); updDlg(u)
+}
+if (APP?.buscar) {
+  Object.assign(A, {
+    updb: () => MS ? toast('Termina antes el partido.', 1) : updFind(), updz: () => { APP.descargas(); shut() },
+    updg: async (_, b) => { if (MS) return toast('Termina antes el partido.', 1); b.disabled = true; $('#upd-p').textContent = 'Descargando…'; const r = await APP.bajar(); if (r.error) { b.disabled = false; const p = $('#upd-p'); if (p) p.textContent = r.error; else toast(r.error, 1); return } if (G) await save(1); APP.reabrir() }
+  });
+  APP.progreso(n => { const p = $('#upd-p'); if (p) p.textContent = `Descargando… ${n} %` });
+  APP.version().then(v => { APPV = v.version; if (v.aviso) toast(v.aviso, 1); updFind(1) })
+}

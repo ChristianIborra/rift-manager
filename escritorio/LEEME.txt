@@ -7,3 +7,5 @@ RIFT MANAGER
 Tus imagenes (opcional): deja retratos, logos y el mapa en Documentos\Rift Manager\imagenes, o arrastra el .zip a la ventana del juego.
 
 Proyecto de fans, gratuito. No tiene relacion con Riot Games ni con los clubes, jugadores o ligas, que no lo respaldan ni patrocinan.
+
+Actualizaciones: el juego avisa solo al abrirlo cuando hay una version nueva. Tus partidas se conservan.

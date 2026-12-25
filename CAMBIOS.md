@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.2.0
+
+- Rivalidades entre clubes: derbis, presión, historial, redes, prensa y fichajes que las calientan. Tu club puede crear las suyas.
+- Propietarios reales de los clubes de primera, según fuentes públicas. En debates hablan portavoces inventados.
+- Botones Guardar y Salir, y hora del último guardado siempre visible. Se guarda solo tras cada partido y cada semana.
+- Música nueva para menú, club, draft y partido, y sonido en todos los botones.
+- Iconos de posición propios (`top.png` o `position-top.svg`).
+- La carpeta de imágenes admite SVG, actualiza los archivos que cambien y avisa de los que no reconoce.
+
 ## 2.1.0
 
 - El programa de Windows busca versiones nuevas al abrirse y se actualiza desde este repositorio.

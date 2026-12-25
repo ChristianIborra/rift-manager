@@ -1,7 +1,11 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "programa": 1,
   "novedades": [
-    "El juego se actualiza solo desde GitHub: avisa al abrirse y conserva tus partidas."
+    "Rivalidades entre clubes, con derbis, historial y fichajes que calientan el ambiente.",
+    "Dueños reales de los clubes de primera.",
+    "Botones de Guardar y Salir, y aviso de la hora del último guardado.",
+    "Música nueva para cada momento y sonido en todos los botones.",
+    "Iconos de posición tuyos y carpeta de imágenes que se actualiza sola."
   ]
 }

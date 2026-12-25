@@ -42,10 +42,10 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 
 ## Imágenes
 
-El repositorio no incluye retratos, logos ni mapas oficiales. Cada jugador puede arrastrar los suyos a la ventana del juego.
+El repositorio no incluye retratos, logos ni mapas oficiales. Cada jugador puede arrastrar los suyos a la ventana del juego. También puede dejarlos en `Documentos\Rift Manager\imagenes`.
 
 ## Aviso
 
-Proyecto de fans, gratuito y sin ánimo de lucro. No tiene relación con Riot Games ni con los clubes, jugadores o ligas, que no lo respaldan ni patrocinan. League of Legends y sus nombres son de Riot Games, Inc. Valoraciones, sueldos, diálogos, prensa y muchos jugadores son inventados.
+Proyecto de fans, gratuito y sin ánimo de lucro. No tiene relación con Riot Games ni con los clubes, jugadores o ligas, que no lo respaldan ni patrocinan. League of Legends y sus nombres son de Riot Games, Inc. Valoraciones, sueldos, diálogos, prensa, portavoces y muchos jugadores son inventados.
 
 Las fuentes Saira y Saira Condensed usan la licencia SIL Open Font (`escritorio/fonts/LICENSE-Saira.txt`).

@@ -97,7 +97,7 @@ function newWorld(o) {
     idx(); takeTeam(id, { own: 1, cash: [60, 160, 450][o.money] });
   } else if (o.mode === 'fus') { const T = G.T[o.team]; Object.assign(T, { n: o.name2, t: o.tag, c1: o.c1, c2: o.c2, cr: o.cr, own: 1 }); takeTeam(o.team, { own: 1, cash: 900 }); G.eq = .4; mail(`Nace ${T.n}`, 'La fusión está firmada. Tienes el 40 % del club: te llevas esa parte de los beneficios y los socios esperan resultados.') }
   else takeTeam(o.team, {});
-  G.mgr.rep = Math.round(presT(G.my)); startSeason(); if (o.tut) G.tut = 1; return G;
+  initRiv(); G.mgr.rep = Math.round(presT(G.my)); startSeason(); if (o.tut) G.tut = 1; return G;
 }
 const presT = t => clamp(Math.round(avg(lineup(t).map(p => p ? ov(p) : 50))), 40, 97);
 function takeTeam(id, o) {
@@ -121,14 +121,14 @@ const objTxt = () => G.obj.pos <= 1 ? 'ganar la liga' : G.obj.pos >= G.L[G.T[G.m
 function startSeason() { for (const l of [...LEAGUES, LCPL]) G.L[l.id].pts = {}; startSplit(1); academyTurn() }
 const pWin = d => 1 / (1 + Math.exp(-d / 5.5));
 const difK = () => [2, 0, -1.8][G.dif ?? 1];
-function quick(m) { const p = pWin(str(m.a) - str(m.b) + .4 + (m.a === G.my ? difK() : m.b === G.my ? -difK() : 0)), need = (m.bo + 1) / 2; let a = 0, b = 0; while (a < need && b < need) rnd() < p ? a++ : b++; return [a, b] }
+function quick(m) { const p = pWin(str(m.a) - str(m.b) + .4 + derbyD(m.a, m.b) + (m.a === G.my ? difK() : m.b === G.my ? -difK() : 0)), need = (m.bo + 1) / 2; let a = 0, b = 0; while (a < need && b < need) rnd() < p ? a++ : b++; return [a, b] }
 function record(m, s) {
-  compRec(m, s); if (m.a !== G.my && m.b !== G.my) return; const [x, y] = s, w = x > y ? m.a : m.b, l = x > y ? m.b : m.a, ko = isKO(m) ? 1 : 0;
+  compRec(m, s); const dv = rivMatch(m, s); if (m.a !== G.my && m.b !== G.my) return; const [x, y] = s, w = x > y ? m.a : m.b, l = x > y ? m.b : m.a, ko = isKO(m) ? 1 : 0;
   const win = w === G.my, op = win ? l : w, T = G.T[G.my], d = str(op) - str(G.my); G.mgr[win ? 'w' : 'l']++; G.pastW.unshift([op, m.a === G.my ? x : y, m.a === G.my ? y : x, win ? 1 : 0]); G.pastW.length = Math.min(8, G.pastW.length);
-  addRep((win ? .2 + Math.max(0, d) * .06 : -.15 + Math.min(0, d) * .04) * (ko ? 1.6 : 1)); const rt = G.road && G.road.on ? 1 : 0; fanUp(T, 1 + (win ? .006 : -.002) * (ko ? 2.2 : 1) + (rt ? G.road.f : 0)); G.conf = clamp(G.conf + (win ? 1.5 : -1.7) * (G.own && G.eq >= .5 ? .5 : 1), 0, 100);
-  if (rt) { const inc = r1(G.road.inc * (.8 + rnd() * .5) * (win ? 1.15 : 1)); pay(inc, 'Taquilla'); mail(`Roadtrip en ${G.road.city}`, `${win ? 'Victoria con la grada volcada' : 'Derrota, pero la grada no paró'}. Taquilla: ${eur(inc)}, y muchos fans nuevos.`); G.road = null; post('road') } else if (G.fac.arena) pay(r1(G.fac.arena * .5 * Math.pow(T.f, .5)), 'Taquilla');
-  for (const p of RO[G.my]) { const on = G.lu.includes(p.i); p.m = clamp(p.m + (on ? (win ? 3 : -3) : -.8), 5, 100); p.mi = r2((p.mi || 0) * .9 + (on ? .1 * m.bo : 0)); if (on) { p.f = clamp(p.f + 2 + m.bo * .8, 0, 100); p.st[3]++; if (win) p.st[4]++; p.lvR = r1((p.lvR || str(op)) * .8 + str(op) * .2) } p.fm = r1(clamp(p.fm * .8 + (on ? (win ? .5 : -.4) : 0) + nrm() * .5, -4, 4)) }
-  G.syn = r1(clamp(G.syn + 1.4, 0, 100)); for (const c of G.sp) { c.pl++; if (win) c.wi++ } post(win ? 'w' : 'l', op, d); if (rnd() < (ko ? .7 : .22)) G.press = win ? 'win' : 'loss';
+  addRep((win ? .2 + Math.max(0, d) * .06 : -.15 + Math.min(0, d) * .04) * (ko ? 1.6 : 1)); const rt = G.road && G.road.on ? 1 : 0; fanUp(T, 1 + (win ? .006 : -.002) * (ko ? 2.2 : 1) * (1 + dv * 1.6) + (rt ? G.road.f : 0)); G.conf = clamp(G.conf + (win ? 1.5 : -1.7) * (G.own && G.eq >= .5 ? .5 : 1) * (1 + dv), 0, 100);
+  if (rt) { const inc = r1(G.road.inc * (.8 + rnd() * .5) * (win ? 1.15 : 1) * (1 + dv * .4)); pay(inc, 'Taquilla'); mail(`Roadtrip en ${G.road.city}`, `${win ? 'Victoria con la grada volcada' : 'Derrota, pero la grada no paró'}. Taquilla: ${eur(inc)}, y muchos fans nuevos.`); G.road = null; post('road') } else if (G.fac.arena) pay(r1(G.fac.arena * .5 * Math.pow(T.f, .5) * (1 + dv)), 'Taquilla'); if (dv) pay(r1(dv * .16 * Math.pow(T.f, .6)), 'Derbis');
+  for (const p of RO[G.my]) { const on = G.lu.includes(p.i); p.m = clamp(p.m + (on ? (win ? 3 : -3) * (1 + dv) : -.8), 5, 100); p.mi = r2((p.mi || 0) * .9 + (on ? .1 * m.bo : 0)); if (on) { p.f = clamp(p.f + 2 + m.bo * .8, 0, 100); p.st[3]++; if (win) p.st[4]++; p.lvR = r1((p.lvR || str(op)) * .8 + str(op) * .2) } p.fm = r1(clamp(p.fm * .8 + (on ? (win ? .5 : -.4) : 0) + nrm() * .5, -4, 4)) }
+  G.syn = r1(clamp(G.syn + 1.4, 0, 100)); for (const c of G.sp) { c.pl++; if (win) c.wi++ } post(dv ? win ? 'dw' : 'dl' : win ? 'w' : 'l', op, d); if (rnd() < (dv ? .85 : ko ? .7 : .22)) G.press = win ? 'win' : 'loss';
 }
 function resolveSlot(mine) { const L = liveComps(), M = L.flatMap(roundMatches); for (const m of M) record(m, (m.a === G.my || m.b === G.my) && mine ? mine : quick(m)); L.forEach(compNext); if (cur().k === 'sp' && !G.C.LCP && G.L.VCS && ['VCS', 'PCS', 'LJL', 'LCO'].every(l => G.C[l]?.done)) { if (cur().w * 3 + G.slot >= (cur().s === 1 ? 12 : 16)) startLCP(); else G.waitL = 1 } G.slot++; if (G.slot >= 3) endWeek() }
 
@@ -208,7 +208,7 @@ const wantSal = p => { const t = G.T[G.my], d = ov(p) - lvOf(t); return r1(Math.
 const interest = p => { const t = G.T[G.my]; return clamp(62 + (str(G.my) - ov(p)) * 4.5 + (tierOf(t) === 1 ? 14 : 0) + (G.mgr.rep - 60) * .4 + (p.t < 0 ? 12 : 0) - (p.g !== natReg(t) ? 8 : 0), 2, 98) };
 function release(p) { const cost = r1(p.s * .35 * Math.max(.5, p.c - G.year + 1)); pay(-cost, 'Fichajes'); p.t = -1; idx(); fixLineup(); return `${p.n} queda libre. Finiquito: ${eur(cost)}.` }
 const ACT = {
-  sell([i, t, f]) { const p = PI.get(i); if (!p || p.t !== G.my) return 'Ya no está en tu plantilla.'; pay(f, 'Traspasos'); sign(p, t, 3); idx(); fixLineup(); G.T[G.my].f = r2(G.T[G.my].f * (ov(p) > str(G.my) ? .97 : 1)); news(`${G.T[t].n} ficha a ${p.n}`); return `${p.n} vendido por ${eur(f)}.` },
+  sell([i, t, f]) { const p = PI.get(i); if (!p || p.t !== G.my) return 'Ya no está en tu plantilla.'; pay(f, 'Traspasos'); if (riv(G.my, t) >= RIVD) { fanUp(G.T[G.my], .975); G.soc.mood = clamp(G.soc.mood - 14, 0, 100); rivUp(G.my, t, 8); mail(`La afición no perdona la venta de ${p.n}`, `Vender a ${G.T[t].n}, vuestro rival, ha sentado fatal. Pierdes aficionados y el ánimo cae.`) } sign(p, t, 3); idx(); fixLineup(); G.T[G.my].f = r2(G.T[G.my].f * (ov(p) > str(G.my) ? .97 : 1)); news(`${G.T[t].n} ficha a ${p.n}`); return `${p.n} vendido por ${eur(f)}.` },
   counter([i, t, f]) { return rnd() < .45 ? ACT.sell([i, t, Math.round(f * 1.2)]) : `${G.T[t].n} no sube y se retira.` },
   no([i]) { const p = PI.get(i); if (p && rnd() < .25) { p.m = clamp(p.m - 8, 5, 100); return `${p.n} esperaba salir y se lo toma mal.` } return 'Oferta rechazada.' },
   ev([e, o]) { const E = EVS[e].o[o]; return E[1]() },
@@ -238,5 +238,5 @@ function doAct(mid, k) { const m = G.inbox.find(x => x.i === mid); if (!m || !m.
 const CALLS = { 8: [['Invadir la jungla rival', 1, 1, 900], ['Asegurar larvas y dragón', 2, 1, 420], ['Jugar seguro y farmear', 0, 4, 150]], 18: [['Forzar la pelea por el dragón', 3, 3, 1300], ['Abrir el mapa con split push', 2, 0, 700], ['Visión y esperar el error', 4, 4, 300]], 28: [['Ir a por el Barón ya', 3, 1, 2000], ['Tender una emboscada', 1, 2, 1300], ['Defender y escalar', 4, 3, 450]] };
 // ---------- Guardado ----------
 const dump = () => JSON.stringify(G);
-function restore(s) { G = typeof s === 'string' ? JSON.parse(s) : s; TI = G.T; used = new Set(G.P.map(p => p.n.toLowerCase())); idx(); setMode(G.orig); return G }
+function restore(s) { G = typeof s === 'string' ? JSON.parse(s) : s; TI = G.T; used = new Set(G.P.map(p => p.n.toLowerCase())); idx(); setMode(G.orig); if (!G.riv) initRiv(); return G }
 if (typeof module !== 'undefined') module.exports = {};

@@ -97,7 +97,7 @@ function newWorld(o) {
     idx(); takeTeam(id, { own: 1, cash: [60, 160, 450][o.money] });
   } else if (o.mode === 'fus') { const T = G.T[o.team]; Object.assign(T, { n: o.name2, t: o.tag, c1: o.c1, c2: o.c2, cr: o.cr, own: 1 }); takeTeam(o.team, { own: 1, cash: 900 }); G.eq = .4; mail(`Nace ${T.n}`, 'La fusión está firmada. Tienes el 40 % del club: te llevas esa parte de los beneficios y los socios esperan resultados.') }
   else takeTeam(o.team, {});
-  initRiv(); G.mgr.rep = Math.round(presT(G.my)); startSeason(); if (o.tut) G.tut = 1; return G;
+  initRiv(); initCla(); G.mgr.rep = Math.round(presT(G.my)); startSeason(); if (o.tut) G.tut = 1; return G;
 }
 const presT = t => clamp(Math.round(avg(lineup(t).map(p => p ? ov(p) : 50))), 40, 97);
 function takeTeam(id, o) {
@@ -105,11 +105,11 @@ function takeTeam(id, o) {
   G.cash = o.cash ?? Math.round(12 * Math.pow(T.f, .6)); const q = t1 ? 2 : 1;
   G.staff = o.own ? { anal: 0, psy: 0, fis: 0, scout: 0 } : { anal: q - (t1 ? 0 : 1), psy: t1 ? 1 : 0, fis: t1 ? 1 : 0, scout: q - 1 };
   G.fac = o.own ? { house: 0, cont: 0, shop: 0, acad: 0, arena: 0 } : { house: q, cont: q, shop: q, acad: t1 ? 1 : 0, arena: t1 ? 1 : 0 };
-  genOffers(3); setObj();
+  genOffers(3, 1); setObj();
   mail(o.own ? `Nace ${T.n}` : `Bienvenido a ${T.n}`, o.own ? `Tienes ${eur(G.cash)}, cinco chavales con ganas y una plaza en ${LI[T.l].n}. Lo primero: firma un patrocinador principal y repasa la plantilla.` : `La directiva te da el mando en ${LI[T.l].n}. Objetivo: ${objTxt()}. Tienes ${eur(G.cash)} en caja. Empieza por los patrocinadores.`);
 }
 const eur = k => { const a = Math.abs(k), s = k < 0 ? '−' : ''; return s + (a >= 1000 ? (a / 1000).toLocaleString('es-ES', { maximumFractionDigits: a >= 10000 ? 1 : 2 }) + ' M€' : a.toLocaleString('es-ES', { maximumFractionDigits: a < 10 ? 1 : 0 }) + ' mil €') };
-function mail(t, b, act, tag) { G.inbox.unshift({ i: G.nid++, y: G.year, s: G.step, t, b, act: act || null, rd: 0, tag: tag || '' }); if (G.inbox.length > 60) G.inbox = G.inbox.filter((m, i) => i < 45 || (m.act && i < 60)) }
+function mail(t, b, act, tag, ex) { G.inbox.unshift({ i: G.nid++, y: G.year, s: G.step, t, b, act: act || null, rd: 0, tag: tag || '', w: G.wk, ex: ex ? G.wk + ex : 0 }); if (G.inbox.length > 60) G.inbox = G.inbox.filter((m, i) => i < 45 || (m.act && i < 60)) }
 function news(t) { G.news.unshift({ y: G.year, s: G.step, t }); G.news.length = Math.min(G.news.length, 40) }
 function pay(k, cat) { G.cash = r1(G.cash + k); const w = G.fin[0]; if (w) w.d[cat] = r1((w.d[cat] || 0) + k) }
 
@@ -125,12 +125,12 @@ function quick(m) { const p = pWin(str(m.a) - str(m.b) + .4 + derbyD(m.a, m.b) +
 function record(m, s) {
   compRec(m, s); const dv = rivMatch(m, s); if (m.a !== G.my && m.b !== G.my) return; const [x, y] = s, w = x > y ? m.a : m.b, l = x > y ? m.b : m.a, ko = isKO(m) ? 1 : 0;
   const win = w === G.my, op = win ? l : w, T = G.T[G.my], d = str(op) - str(G.my); G.mgr[win ? 'w' : 'l']++; G.pastW.unshift([op, m.a === G.my ? x : y, m.a === G.my ? y : x, win ? 1 : 0]); G.pastW.length = Math.min(8, G.pastW.length);
-  addRep((win ? .2 + Math.max(0, d) * .06 : -.15 + Math.min(0, d) * .04) * (ko ? 1.6 : 1)); const rt = G.road && G.road.on ? 1 : 0; fanUp(T, 1 + (win ? .006 : -.002) * (ko ? 2.2 : 1) * (1 + dv * 1.6) + (rt ? G.road.f : 0)); G.conf = clamp(G.conf + (win ? 1.5 : -1.7) * (G.own && G.eq >= .5 ? .5 : 1) * (1 + dv), 0, 100);
-  if (rt) { const inc = r1(G.road.inc * (.8 + rnd() * .5) * (win ? 1.15 : 1) * (1 + dv * .4)); pay(inc, 'Taquilla'); mail(`Roadtrip en ${G.road.city}`, `${win ? 'Victoria con la grada volcada' : 'Derrota, pero la grada no paró'}. Taquilla: ${eur(inc)}, y muchos fans nuevos.`); G.road = null; post('road') } else if (G.fac.arena) pay(r1(G.fac.arena * .5 * Math.pow(T.f, .5) * (1 + dv)), 'Taquilla'); if (dv) pay(r1(dv * .16 * Math.pow(T.f, .6)), 'Derbis');
+  addRep((win ? .2 + Math.max(0, d) * .06 : -.15 + Math.min(0, d) * .04) * (ko ? 1.6 : 1)); const rt = roadIs(m) ? 1 : 0; fanUp(T, 1 + (win ? .006 : -.002) * (ko ? 2.2 : 1) * (1 + dv * 1.6)); G.conf = clamp(G.conf + (win ? 1.5 : -1.7) * (G.own && G.eq >= .5 ? .5 : 1) * (1 + dv), 0, 100);
+  tkEnd(op, win); if (rt) roadEnd(win, dv, op, ko); else if (G.fac.arena) pay(r1(G.fac.arena * .5 * Math.pow(T.f, .5) * (1 + dv)), 'Taquilla'); if (dv) pay(r1(dv * .16 * Math.pow(T.f, .6)), 'Derbis');
   for (const p of RO[G.my]) { const on = G.lu.includes(p.i); p.m = clamp(p.m + (on ? (win ? 3 : -3) * (1 + dv) : -.8), 5, 100); p.mi = r2((p.mi || 0) * .9 + (on ? .1 * m.bo : 0)); if (on) { p.f = clamp(p.f + 2 + m.bo * .8, 0, 100); p.st[3]++; if (win) p.st[4]++; p.lvR = r1((p.lvR || str(op)) * .8 + str(op) * .2) } p.fm = r1(clamp(p.fm * .8 + (on ? (win ? .5 : -.4) : 0) + nrm() * .5, -4, 4)) }
   G.syn = r1(clamp(G.syn + 1.4, 0, 100)); for (const c of G.sp) { c.pl++; if (win) c.wi++ } post(dv ? win ? 'dw' : 'dl' : win ? 'w' : 'l', op, d); if (rnd() < (dv ? .85 : ko ? .7 : .22)) G.press = win ? 'win' : 'loss';
 }
-function resolveSlot(mine) { const L = liveComps(), M = L.flatMap(roundMatches); for (const m of M) record(m, (m.a === G.my || m.b === G.my) && mine ? mine : quick(m)); L.forEach(compNext); if (cur().k === 'sp' && !G.C.LCP && G.L.VCS && ['VCS', 'PCS', 'LJL', 'LCO'].every(l => G.C[l]?.done)) { if (cur().w * 3 + G.slot >= (cur().s === 1 ? 12 : 16)) startLCP(); else G.waitL = 1 } G.slot++; if (G.slot >= 3) endWeek() }
+function resolveSlot(mine) { const L = liveComps(), M = L.flatMap(roundMatches); patchTick(L); roadTick(M); for (const m of M) record(m, (m.a === G.my || m.b === G.my) && mine ? mine : quick(m)); L.forEach(compNext); if (cur().k === 'sp' && !G.C.LCP && G.L.VCS && ['VCS', 'PCS', 'LJL', 'LCO'].every(l => G.C[l]?.done)) { if (cur().w * 3 + G.slot >= (cur().s === 1 ? 12 : 16)) startLCP(); else G.waitL = 1 } G.slot++; if (G.slot >= 3) endWeek() }
 
 // ---------- Pretemporada ----------
 function rollover() {
@@ -145,7 +145,7 @@ function rollover() {
   G.P = G.P.filter(p => !gone.has(p.i)); for (let i = 0; i < 90; i++) mkP(i % 5, Math.round(50 + rnd() * 12), pick('KCEEENBP'), ri(16, 19), -1);
   const F = free().sort((a, b) => ov(b) - ov(a)); const cut = new Set(F.slice(260).map(p => p.i)); G.P = G.P.filter(p => !cut.has(p.i)); idx();
 }
-function sign(p, t, y) { p.t = t; p.c = G.year + y - 1; p.ls = 0; p.fm = 0; p.m = 72 }
+function sign(p, t, y) { p.cl = t === G.my ? 0 : claOf(p); p.t = t; p.c = G.year + y - 1; p.ls = 0; p.fm = 0; p.m = 72 }
 function aiMarket(force) {
   const order = G.T.filter(t => t.i !== G.my).map(t => [t, str(t.i)]).sort((a, b) => b[1] - a[1]); const F = free().sort((a, b) => ov(b) - ov(a));
   for (const [t, s] of order) {
@@ -172,9 +172,9 @@ function endWeek() {
   for (const [k, v] of Object.entries(forecast())) pay(v, k); if (G.loan) { G.loan = r1(Math.max(0, G.loan * .98)); if (G.loan < 2) G.loan = 0 }
   G.fin[0].c = G.cash; G.bal.push(G.cash); if (G.bal.length > 60) G.bal.shift();
   train(); fanUp(G.T[G.my], 1 + G.fac.cont * .0016);
-  for (const s of G.sp) { s.y--; if (s.g[0] === 'win' && s.y === 0 && s.pl && s.wi / s.pl >= s.g[1]) { pay(s.bo, 'Patrocinios'); mail(`${s.n} paga su bonus`, `Has ganado el ${Math.round(s.wi / s.pl * 100)} % de los partidos: ${eur(s.bo)}.`) } if (s.y === 0) mail(`Termina el contrato con ${s.n}`, 'El hueco queda libre. Revisa las ofertas en Patrocinios.'); if (s.bad) G.T[G.my].f = r2(G.T[G.my].f * .9985) } G.sp = G.sp.filter(s => s.y > 0);
-  G.of.forEach(o => o.d--); G.of = G.of.filter(o => o.d > 0); if (rnd() < .4 || !G.of.length) genOffers(1);
-  if (G.wk % 5 === 0) newPatch(); if (rnd() < .15) suceso(); if (winOpen()) { if (rnd() < .3) aiBid(); if (rnd() < .3 && c.k !== 'off') aiMarket(0) }
+  for (const s of G.sp) { s.y--; if (s.y === 3) { mail(`A ${s.n} le quedan 3 semanas`, `Su contrato de ${eur(s.w)} por semana se acaba. Ve buscando relevo para el puesto ${SLOT[s.k][0].toLowerCase()}.`, null, 'spon'); G.inbox[0].nv = ['Ver patrocinios', 'spon'] } if (s.g[0] === 'win' && s.y === 0 && s.pl && s.wi / s.pl >= s.g[1]) { pay(s.bo, 'Patrocinios'); mail(`${s.n} paga su bonus`, `Has ganado el ${Math.round(s.wi / s.pl * 100)} % de los partidos: ${eur(s.bo)}.`) } if (s.y === 0) mail(`Termina el contrato con ${s.n}`, 'El hueco queda libre. Revisa las ofertas en Patrocinios.'); if (s.bad) G.T[G.my].f = r2(G.T[G.my].f * .9985) } G.sp = G.sp.filter(s => s.y > 0);
+  G.of.forEach(o => { o.d--; if (o.d === 1 && !o.av && o.w > spBase() * SLOT[o.k][1] * 1.02) { o.av = 1; offerMail(o, 1) } }); G.of = G.of.filter(o => o.d > 0); if (rnd() < .4 || !G.of.length) genOffers(1);
+  if (rnd() < .15) suceso(); if (winOpen()) { if (rnd() < .3) aiBid(); if (rnd() < .3 && c.k !== 'off') aiMarket(0) }
   G.job.forEach(j => j.d--); G.job = G.job.filter(j => j.d > 0);
   // transiciones de fase
   const last = c.w === c.W - 1; if (last) { let g = 0; while (Object.values(G.C).some(C => !C.done && inPhase(C)) && g++ < 60) for (const C of Object.values(G.C)) if (!C.done && inPhase(C)) { roundMatches(C).forEach(m => record(m, quick(m))); compNext(C) } if (c.k === 'sp' && !G.C.LCP) { startLCP(); const C = G.C.LCP; while (!C.done) { roundMatches(C).forEach(m => record(m, quick(m))); compNext(C) } } }
@@ -187,21 +187,21 @@ function endWeek() {
   if ((!G.own || G.eq < .5) && G.conf <= 0) G.over = 'fired';
 }
 function fixLineup() { const L = lineup(G.my); if (L.some(p => !p)) { const keep = G.lu.slice(); autoLineup(); G.syn = clamp(G.syn - 3 * G.lu.filter((x, i) => x !== keep[i]).length, 0, 100) } }
-function newPatch(q) { G.tier = CH.map(() => { const x = rnd(); return x < .14 ? 3 : x < .42 ? 2 : x < .8 ? 1 : 0 }); if (!q) { G.patch++; mail(`Parche ${G.year % 100}.${G.patch}`, `Cambia el meta. Suben: ${shuf(CH.filter(c => G.tier[c.i] === 3)).slice(0, 5).map(c => c.n).join(', ')}.`) } }
+function newPatch() { G.tier = CH.map(() => { const x = rnd(); return x < .14 ? 3 : x < .42 ? 2 : x < .8 ? 1 : 0 }); G.up = {}; G.pj = 0 }
 function youth() { const n = G.fac.acad ? 1 + (rnd() < G.fac.acad * .2 ? 1 : 0) : (rnd() < .25 ? 1 : 0); const reg = natReg(G.T[G.my]); for (let i = 0; i < n; i++) { const o = 50 + G.fac.acad * 2.2 + rnd() * 7, p = mkP(ri(0, 4), Math.round(o), reg, ri(16, 18), -2); p.pt = Math.round(clamp(ov(p) + 6 + rnd() * (10 + G.fac.acad * 3.2), 60, 97)); p.s = 12; G.youth.push(p.i) } G.youth = G.youth.filter(i => PI.has(i) && PI.get(i).t === -2).slice(-6); const k = new Set(G.youth); G.P = G.P.filter(p => p.t !== -2 || k.has(p.i)); if (n) mail('Nuevos juveniles', `La cantera propone ${n === 1 ? 'un jugador' : n + ' jugadores'}. Míralos en Fichajes.`) }
 
 // ---------- Patrocinios ----------
 const SLOT = { main: ['Principal', 1], tech: ['Técnico', .55], sec: ['Secundario', .35], sec2: ['Secundario 2', .35] };
 const spBase = () => (tierOf(G.T[G.my]) === 1 ? .22 : .3) * Math.pow(G.T[G.my].f, .6) * (tierOf(G.T[G.my]) === 1 ? 1.1 : 1);
-function genOffers(n) {
+function genOffers(n, quiet) {
   for (let i = 0; i < n; i++) {
     const op = Object.keys(SLOT).filter(s => !G.sp.some(c => c.k === s)), k = op.length ? (op.includes('main') && !G.of.some(o => o.k === 'main') ? 'main' : pick(op)) : pick(Object.keys(SLOT)); const b = pick(BRANDS.filter(b => ![...G.sp, ...G.of].some(c => c.n === b[0])));
     if (!b) return; const w = spBase() * SLOT[k][1] * (.8 + rnd() * .5) * (b[2] ? 1.45 : 1), y = pick([16, 26, 40, 53]), gt = pick(['pos', 'win', 'int']), g = gt === 'pos' ? ['pos', clamp(G.obj ? G.obj.pos - 1 : 3, 1, 4)] : gt === 'win' ? ['win', .55] : ['int', 1];
-    G.of.push({ i: G.nid++, k, n: b[0], ct: b[1], bad: b[2] || 0, w: r2(w), y, g, bo: Math.max(1, Math.round(w * 7)), up: Math.max(1, Math.round(w * 3)), d: ri(3, 6), tr: 0 }); if (G.of.length > 7) G.of.shift()
+    G.of.push({ i: G.nid++, k, n: b[0], ct: b[1], bad: b[2] || 0, w: r2(w), y, g, bo: Math.max(1, Math.round(w * 7)), up: Math.max(1, Math.round(w * 3)), d: ri(3, 6), tr: 0 }); if (!quiet) offerMail(G.of.at(-1)); if (G.of.length > 7) G.of.shift()
   }
 }
 const goalTxt = g => g[0] === 'pos' ? (g[1] === 1 ? 'ganar un split' : `top ${g[1]} en un split`) : g[0] === 'win' ? `ganar el ${Math.round(g[1] * 100)} % de los partidos` : 'jugar un torneo internacional o el EMEA Masters';
-function spSign(id) { const o = G.of.find(x => x.i === id); if (!o) return; G.sp = G.sp.filter(c => c.k !== o.k); G.of = G.of.filter(x => x !== o); Object.assign(o, { pl: 0, wi: 0 }); G.sp.push(o); pay(o.up, 'Patrocinios'); return `Firmado: ${o.n} paga ${eur(o.w)} a la semana.` }
+function spSign(id) { const o = G.of.find(x => x.i === id); if (!o) return 'Esa oferta ya no está.'; G.sp = G.sp.filter(c => c.k !== o.k); G.of = G.of.filter(x => x !== o); Object.assign(o, { pl: 0, wi: 0 }); G.sp.push(o); pay(o.up, 'Patrocinios'); return `Firmado: ${o.n} paga ${eur(o.w)} a la semana.` }
 
 // ---------- Fichajes ----------
 const wantSal = p => { const t = G.T[G.my], d = ov(p) - lvOf(t); return r1(Math.max(12, salOf(ov(p) + Math.max(0, p.pt - ov(p)) * .15) * lgMul(t) * (1 + clamp(d * .035, -.05, .6)))) };
@@ -235,8 +235,7 @@ const bc = () => tierOf(G.T[G.my]) === 1 ? 60 : 8;
 function suceso() { if (!RO[G.my].length) return; const e = pick(Object.keys(EVS).filter(k => k !== G.lev)); G.lev = e; const p = RP(); mail(EVS[e].t(p), EVS[e].b(p), EVS[e].o.map((x, i) => [x[0], 'ev', [e, i, p.i]]), 'ev') }
 function doAct(mid, k) { const m = G.inbox.find(x => x.i === mid); if (!m || !m.act) return; const [, f, a] = m.act[k]; if (f === 'ev') { EP = PI.get(a[2]); if (!EP || EP.t !== G.my) EP = RP() } const r = ACT[f](a); m.act = null; m.b += ' → ' + r; m.rd = 1; return r }
 
-const CALLS = { 8: [['Invadir la jungla rival', 1, 1, 900], ['Asegurar larvas y dragón', 2, 1, 420], ['Jugar seguro y farmear', 0, 4, 150]], 18: [['Forzar la pelea por el dragón', 3, 3, 1300], ['Abrir el mapa con split push', 2, 0, 700], ['Visión y esperar el error', 4, 4, 300]], 28: [['Ir a por el Barón ya', 3, 1, 2000], ['Tender una emboscada', 1, 2, 1300], ['Defender y escalar', 4, 3, 450]] };
 // ---------- Guardado ----------
 const dump = () => JSON.stringify(G);
-function restore(s) { G = typeof s === 'string' ? JSON.parse(s) : s; TI = G.T; used = new Set(G.P.map(p => p.n.toLowerCase())); idx(); setMode(G.orig); if (!G.riv) initRiv(); return G }
+function restore(s) { G = typeof s === 'string' ? JSON.parse(s) : s; TI = G.T; used = new Set(G.P.map(p => p.n.toLowerCase())); idx(); setMode(G.orig); if (!G.riv) initRiv(); if (!G.clv) initCla(); G.up = G.up || {}; return G }
 if (typeof module !== 'undefined') module.exports = {};

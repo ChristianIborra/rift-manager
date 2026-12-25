@@ -1,11 +1,13 @@
 {
-  "version": "2.2.0",
+  "version": "2.3.0",
   "programa": 1,
   "novedades": [
-    "Rivalidades entre clubes, con derbis, historial y fichajes que calientan el ambiente.",
-    "Dueños reales de los clubes de primera.",
-    "Botones de Guardar y Salir, y aviso de la hora del último guardado.",
-    "Música nueva para cada momento y sonido en todos los botones.",
-    "Iconos de posición tuyos y carpeta de imágenes que se actualiza sola."
+    "Cinemáticas para roadtrips, derbis, finales, títulos y derrotas, con vitrina para volver a verlas.",
+    "Informe del rival, sugerencias de draft según tu cuerpo técnico y resumen claro del draft.",
+    "Decisiones de partida ligadas a lo que está pasando y barras de vida de verdad.",
+    "Parche nuevo cada 4 jornadas y campeón de la semana en Entreno.",
+    "Roadtrips completos: partido, ciudad, pabellón, entradas, extras e imprevistos.",
+    "Cláusulas de rescisión, negociaciones con enfado y agentes que entienden lo que escribes.",
+    "Buzón con filtros, avisos de patrocinio y peticiones de sueldo."
   ]
 }

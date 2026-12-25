@@ -1,5 +1,5 @@
 // Sonido generado por el propio juego: música por momentos, efectos y grada
-const SET = { vol: 70, mus: 45, sfx: 70, amb: 50, full: 0, size: 'auto', scale: 100, anim: 1, speed: 2, clock: 1, auto: 1, notif: 1, big: 0, cb: 0, ai: 'propia', aiMax: 20 };
+const SET = { vol: 70, mus: 45, sfx: 70, amb: 50, full: 0, cine: 2, size: 'auto', scale: 100, anim: 1, speed: 2, clock: 1, auto: 1, notif: 1, big: 0, cb: 0, ai: 'propia', aiMax: 20 };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('riftmgr-set') || '{}')) } catch { }
 const saveSet = () => { try { localStorage.setItem('riftmgr-set', JSON.stringify(SET)) } catch { } };
 // Temas: compases en semicorcheas. ch: acordes en notas MIDI, mel: escala para la melodía, b: pasos del bajo, k: bombo, h: platos
@@ -7,6 +7,8 @@ const THM = {
   menu: { bpm: 72, bars: 2, ch: [[45, 57, 60, 64, 71], [41, 53, 60, 64, 67], [48, 55, 60, 64, 74], [43, 55, 59, 62, 69]], mel: [69, 72, 74, 76, 79, 81], d: .34, b: [0, 10], k: [], h: [], pad: 1, arp: [0, 3, 6, 10, 12] },
   club: { bpm: 84, bars: 2, ch: [[50, 57, 60, 65, 69], [46, 58, 62, 65, 69], [53, 57, 60, 64, 67], [48, 55, 58, 62, 64]], mel: [65, 67, 69, 72, 74, 77], d: .3, b: [0, 6, 10], k: [0, 8], h: [4, 12], pad: .75, arp: [0, 4, 7, 11, 14], soft: 1 },
   draft: { bpm: 104, bars: 2, ch: [[38, 50, 53, 57, 62], [38, 50, 55, 58, 62], [34, 46, 53, 58, 62], [36, 48, 52, 55, 61]], mel: [62, 65, 69, 70], d: .22, b: [0, 3, 6, 8, 11, 14], k: [0, 8], h: [2, 6, 10, 14], pad: .7, arp: [0, 2, 4, 6, 8, 10, 12, 14], seq: 1 },
+  cine: { bpm: 66, bars: 2, ch: [[33, 45, 52, 57, 60], [29, 41, 48, 53, 57], [31, 43, 50, 55, 59], [28, 40, 47, 52, 56]], mel: [69, 72, 76], d: .15, b: [0], k: [0, 6], h: [], pad: 1.1, arp: [0, 4, 8, 12] },
+  duelo: { bpm: 112, bars: 2, ch: [[38, 50, 53, 57, 60], [37, 49, 52, 56, 59], [34, 46, 53, 58, 61], [33, 45, 52, 55, 61]], mel: [62, 65, 68, 69], d: .2, b: [0, 2, 3, 6, 8, 10, 11, 14], k: [0, 4, 8, 12, 14], h: [2, 6, 10, 14], pad: .8, arp: [0, 2, 4, 6, 8, 10, 12, 14], seq: 1 },
   match: { bpm: 118, bars: 2, ch: [[40, 52, 55, 59, 64], [36, 48, 55, 60, 64], [43, 50, 55, 59, 62], [38, 50, 54, 57, 62]], mel: [64, 67, 69, 71, 74], d: .13, b: [0, 2, 4, 6, 8, 10, 12, 14], k: [0, 4, 8, 12], h: [2, 6, 10, 14], pad: .55, arp: [0, 3, 6, 8, 11, 14], seq: 1 }
 };
 const hz = m => 440 * 2 ** ((m - 69) / 12);
@@ -43,7 +45,7 @@ const AU = { c: null, th: null, st: 0, n: 0,
     ({
       tap() { n(660, .05, .22, 'triangle'); h(.12) }, tab() { n(520, .05, .22, 'triangle'); n(700, .07, .16, 'triangle', .035); h(.1) }, go() { n(392, .09, .32, 'triangle'); n(587, .16, .34, 'triangle', .06); h(.18) }, back() { n(480, .06, .24, 'triangle'); n(340, .1, .22, 'triangle', .045) }, save() { n(784, .1, .26, 'sine'); n(1175, .24, .24, 'sine', .08) },
       cash() { h(.3, 0, 6500, .04); n(1319, .09, .22, 'square', .03); n(1760, .26, .2, 'triangle', .09) }, sign() { h(.35, 0, 2500, .09); h(.3, .13, 2800, .12); n(523, .16, .34, 'triangle', .24); n(659, .16, .34, 'triangle', .34); n(784, .34, .36, 'triangle', .44) },
-      ok() { n(523, .14, .36, 'triangle'); n(784, .22, .36, 'triangle', .09) }, bad() { n(220, .2, .32, 'sawtooth'); n(165, .3, .24, 'sawtooth', .1) }, kill() { n(180, .16, .7, 'square'); n(90, .25, .6, 'sine', .03) }, big: () => { n(196, .5, .5, 'sawtooth'); n(294, .5, .4, 'sawtooth', .08); n(392, .7, .4, 'triangle', .16); this.crowd(1.6) }, lock() { n(300, .1, .5, 'square'); n(450, .2, .4, 'triangle', .07); h(.3, 0, 1800, .08) }, win: () => { [523, 659, 784, 1047].forEach((f, i) => n(f, .5, .45, 'triangle', i * .13)); this.crowd(3) }
+      ok() { n(523, .14, .36, 'triangle'); n(784, .22, .36, 'triangle', .09) }, bad() { n(220, .2, .32, 'sawtooth'); n(165, .3, .24, 'sawtooth', .1) }, kill() { n(180, .16, .7, 'square'); n(90, .25, .6, 'sine', .03) }, big: () => { n(196, .5, .5, 'sawtooth'); n(294, .5, .4, 'sawtooth', .08); n(392, .7, .4, 'triangle', .16); this.crowd(1.6) }, lock() { n(300, .1, .5, 'square'); n(450, .2, .4, 'triangle', .07); h(.3, 0, 1800, .08) }, boom() { n(70, .9, 1.1, 'sine'); n(46, 1.4, 1, 'sine', .02); h(.5, 0, 300, .3) }, hit: () => { n(60, 1.1, 1.2, 'sine', .5); n(120, .4, .7, 'sawtooth', .5); h(.9, .5, 900, .45); setTimeout(() => this.crowd(2.2), 520) }, roar: () => this.crowd(2.8), rise() { [0, 1, 2, 3, 4, 5].forEach(i => n(110 * 2 ** (i / 3), .5, .1 + i * .035, 'triangle', i * .3)) }, hush() { n(3100, 2.2, .035, 'sine'); n(82, 1.8, .35, 'sine') }, far: () => { this.crowd(1.6); n(98, 1.6, .3, 'sine') }, clap() { for (let i = 0; i < 46; i++) h(.05 + i * .003, i * .045 + (i % 5) * .013, 1500 + (i * 97) % 1600, .035) }, win: () => { [523, 659, 784, 1047].forEach((f, i) => n(f, .5, .45, 'triangle', i * .13)); this.crowd(3) }
     })[k]?.()
   },
   // Suena al pulsar un botón, solo si la propia acción no ha hecho ya otro sonido

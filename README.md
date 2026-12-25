@@ -36,6 +36,10 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/comp.js` | Calendario y formato de cada competición |
 | `juego/life.js` | Evolución, filiales, negociaciones, IA propia, prensa y redes |
 | `juego/match.js` | Draft, simulación y movimiento en el mapa |
+| `juego/tecnico.js` | Cuerpo técnico, informes, parches y campeón de la semana |
+| `juego/charlas.js` | Agentes, cláusulas, buzón y entrevista previa |
+| `juego/evento.js` | Roadtrips |
+| `juego/cine.js` | Cabecera de partido y cinemáticas |
 | `juego/ui.js`, `ui2.js`, `sound.js` | Pantallas, partido en vivo y sonido |
 | `escritorio/` | Ventana de Windows, icono y fuentes |
 | `herramientas/` | Scripts para crear el programa |

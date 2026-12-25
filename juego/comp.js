@@ -104,9 +104,10 @@ const isKO = m => G.C[m.c].st.at(-1).k === 'br';
 // ---------- Fases del año ----------
 const rkLast = l => { const L = G.L[l]; return (L.rk || L.ids).filter(t => L.ids.includes(t)).concat(L.ids.filter(t => !(L.rk || L.ids).includes(t))) };
 function startSplit(s) {
+  if (G.sad) { G.sad = 0; G.syn = clamp(G.syn + 8, 0, 100); mail('El vestuario ha hecho piña', 'Perder aquella final os ha unido. Empezáis el split con más sinergia.', null, 'jug') }
   G.C = {}; const W = s === 1 ? 27 : 30, ph = 'sp' + s;
   for (const l of LEAGUES) { const L = G.L[l.id], ids = rkLast(l.id), f = FM[l.id] ? l.id : l.dom ? 'DOM' : 'T2', nm = FM[f].nm?.[s] && !G.orig ? FM[f].nm[s] : `${l.n}, ${SPN[s]}`; const C = mkComp(l.id, f, s, ids, 0, l.dom ? 13 : W, { ph, nm, lg: l.id, prev: L.rkReg, ptb: L.ptb }); }
-  setObj();
+  setObj(); if (G.wk) patchNow();
 }
 function startLCP() { // las tres ligas nacionales alimentan la LCP
   const s = cur().s, r = l => G.L[l].rk, [v, p, j, o] = ['VCS', 'PCS', 'LJL', 'LCO'].map(r), ph = 'sp' + s, nm = !G.orig ? FM.LCP.nm[s] : `${LI.LCP.n}, ${SPN[s]}`; let dir, pi; const lcp = G.T.filter(t => t.lcp).map(t => t.i);

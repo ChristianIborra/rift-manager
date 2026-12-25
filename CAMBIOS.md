@@ -1,5 +1,22 @@
 # Cambios
 
+## 2.3.0
+
+- Partida en vivo: la página ya no se desplaza, las barras de vida suben y bajan de verdad y las decisiones salen de lo que pasa en el mapa.
+- Informe del rival antes de cada partido, más completo cuanto mejor es tu analista.
+- Sugerencias de draft según el cuerpo técnico. Pueden equivocarse, y el rival también tiene las suyas.
+- Resumen del draft con motivos y momentos fuertes. Entre equipos iguales, el draft no pasa del 65 % de opciones.
+- Cabecera de partido nueva, con versión especial para rivalidad máxima.
+- Entrevista previa a derbis, eliminatorias y finales, con consecuencias.
+- Parche nuevo cada 4 jornadas de liga, con aviso previo por correo.
+- Campeón de la semana para cada jugador en Entreno.
+- Agentes que entienden jerga, erratas y contexto.
+- Negociaciones con enfado, ultimátum y clubes o agentes que se levantan de la mesa.
+- Cláusulas de rescisión: fijarlas, pagarlas y que te las paguen.
+- Buzón con filtros, ofertas de patrocinio, vencimientos y peticiones de sueldo.
+- Roadtrips completos, con venta semanal, extras, imprevistos y resumen.
+- Cinemáticas y vitrina de trofeos. Se pueden saltar o desactivar en Ajustes.
+
 ## 2.2.0
 
 - Rivalidades entre clubes: derbis, presión, historial, redes, prensa y fichajes que las calientan. Tu club puede crear las suyas.

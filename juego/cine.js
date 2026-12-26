@@ -10,7 +10,7 @@ ${o.score ? '' : `<div class="vp" role="img" aria-label="Probabilidad estimada d
 }
 // ---------- Cinemáticas ----------
 const CW = 1280, CH2 = 720, IMP = ['final', 'worlds', 'title', 'loss'];
-const minT = t => ({ n: t.n, t: t.t, c1: t.c1, c2: t.c2, i: t.i, cr: t.cr || null }), names5 = () => lineup(G.my).map((p, r) => p ? [p.n, r] : ['', r]);
+const minT = t => ({ n: t.n, t: t.t, c1: t.c1, c2: t.c2, i: t.i, cr: t.cr || null, cam: t.cam || camOf(t) || null }), names5 = () => lineup(G.my).map((p, r) => p ? [p.n, r] : ['', r]);
 function crImg(t, bg = '#0d151a') { const h = crest(t, 200), i = new Image(), s = h.match(/^<img[^>]*src="([^"]+)"/); i.src = s ? s[1] : 'data:image/svg+xml,' + encodeURIComponent(h.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); if (s) escImg(s[1], bg, i); return i }
 const Q01 = x => clamp(x, 0, 1), ease = u => 1 - (1 - Q01(u)) ** 3, h1 = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x) }, lit = (c, k) => { const h = c.replace('#', ''), f = (h.length === 3 ? [...h].map(q => q + q) : h.match(/../g)).map(q => parseInt(q, 16)); return '#' + f.map(v => Math.round(clamp(k > 0 ? v + (255 - v) * k : v * (1 + k), 0, 255)).toString(16).padStart(2, '0')).join('') }, vis = c => lum(c) < .16 ? lit(c, .4) : c;
 const D2 = { // piezas de dibujo; x es el contexto

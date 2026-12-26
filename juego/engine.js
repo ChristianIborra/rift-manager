@@ -97,13 +97,13 @@ function newWorld(o) {
     idx(); takeTeam(id, { own: 1, cash: [60, 160, 450][o.money] });
   } else if (o.mode === 'fus') { const T = G.T[o.team]; Object.assign(T, { n: o.name2, t: o.tag, c1: o.c1, c2: o.c2, cr: o.cr, im: o.im || null, own: 1 }); takeTeam(o.team, { own: 1, cash: 900 }); G.eq = .4; mail(`Nace ${T.n}`, 'La fusión está firmada. Tienes el 40 % del club: te llevas esa parte de los beneficios y los socios esperan resultados.') }
   else takeTeam(o.team, {});
-  G.cal = 2; initRiv(); initCla(); G.mgr.rep = Math.round(presT(G.my)); startSeason(); if (o.tut) G.tut = 1; G.ini = 1; return G;
+  G.cal = 2; initRiv(); initCla(); G.mgr.rep = Math.round(presT(G.my)); startSeason(); if (o.tut) G.tut = 1; G.ini = 1; camRem(); if (o.mode === 'sit') sitGo(o.sit || 'rojos', o); return G;
 }
 const presT = t => clamp(Math.round(avg(lineup(t).map(p => p ? ov(p) : 50))), 40, 97);
 function takeTeam(id, o) {
   if (G.mgr.clubs?.length) RO[G.my]?.forEach(p => hofPut(p)); G.my = id; G.own = o.own || 0; const T = G.T[id], t1 = tierOf(T) === 1; G.lu = []; idx(); autoLineup(); G.syn = 50; G.conf = 60; G.sp = []; G.of = []; G.eq = 1; G.road = null; G.press = null; G.neg = null; G.acad = { b: 0, fo: 'dev' }; G.youth = []; G.loan = 0; G.bal = [];
   G.cash = o.cash ?? Math.round(12 * Math.pow(T.f, .6)); G.T[id].lv7 = null; { G.my = -1; const L = lvlOf(T); G.my = id; T.lv7 = null; const m = G.cash >= 400 ? 1 : 0; G.staff = o.own ? { anal: m, psy: 0, fis: 0, scout: m } : L.staff; G.fac = o.own ? { house: G.cash >= 400 ? 2 : G.cash >= 150 ? 1 : 0, cont: m, shop: m, acad: 0, arena: 0 } : L.fac }
-  G.ves = null; G.neg = G.iv = G.deb = G.ape = G.bt = G.clq = G.salQ = null; G.cw = {}; G.pastW = []; G.lastM = null; if (G.rec) G.rec.c = {}; initVes(); clubLog(o.how); G.mgr.ct = o.own ? null : o.ct || ctDef(id); genOffers(3, 1); setObj(); budIni();
+  G.cam = null; G.ves = null; G.neg = G.iv = G.deb = G.ape = G.bt = G.clq = G.salQ = null; G.cw = {}; G.pastW = []; G.lastM = null; if (G.rec) G.rec.c = {}; initVes(); clubLog(o.how); G.mgr.ct = o.own ? null : o.ct || ctDef(id); genOffers(3, 1); setObj(); budIni();
   mail(o.own ? `Nace ${T.n}` : `Bienvenido a ${T.n}`, o.own ? `Tienes ${eur(G.cash)}, cinco chavales con ganas y una plaza en ${LI[T.l].n}. Lo primero: firma un patrocinador principal y repasa la plantilla.` : `La directiva te da el mando en ${LI[T.l].n}. Objetivo: ${objTxt()}. Tienes ${eur(G.cash)} en caja. Empieza por los patrocinadores.`);
 }
 const NF1 = [0, 1, 2].map(d => new Intl.NumberFormat('es-ES', { maximumFractionDigits: d }));
@@ -133,7 +133,7 @@ function record(m, s) {
   vesPlay(); recSerie(win, m, ko); if (!G._ser) lrnSim(G.my, x + y, .8); apeEnd(op, win); exEnd(op, win);
   G.syn = r1(clamp(G.syn + 1.4, 0, 100)); for (const c of G.sp) { c.pl++; if (win) c.wi++ } post(dv ? win ? 'dw' : 'dl' : win ? 'w' : 'l', op, d); if (rnd() < (dv ? .85 : ko ? .7 : .22)) G.press = win ? 'win' : 'loss';
 }
-function resolveSlot(mine) { const L = liveComps(), M = L.flatMap(roundMatches); patchTick(L); roadTick(M); for (const m of M) record(m, (m.a === G.my || m.b === G.my) && mine ? mine : quick(m)); L.forEach(compNext); if (cur().k === 'sp' && !G.C.LCP && G.L.VCS && ['VCS', 'PCS', 'LJL', 'LCO'].every(l => G.C[l]?.done)) { if (cur().w * 3 + G.slot >= (cur().s === 1 ? 12 : 16)) startLCP(); else G.waitL = 1 } G.slot++; if (G.slot >= 3) endWeek() }
+function resolveSlot(mine) { const L = liveComps(), M = L.flatMap(roundMatches); patchTick(L); roadTick(M); for (const m of M) record(m, (m.a === G.my || m.b === G.my) && mine ? mine : quick(m)); L.forEach(compNext); sitChk(); if (cur().k === 'sp' && !G.C.LCP && G.L.VCS && ['VCS', 'PCS', 'LJL', 'LCO'].every(l => G.C[l]?.done)) { if (cur().w * 3 + G.slot >= (cur().s === 1 ? 12 : 16)) startLCP(); else G.waitL = 1 } G.slot++; if (G.slot >= 3) endWeek() }
 
 // ---------- Pretemporada ----------
 function rollover() {
@@ -183,7 +183,7 @@ function endWeek() {
   // transiciones de fase
   const last = c.w === c.W - 1; if (last) { let g = 0; while (Object.values(G.C).some(C => !C.done && inPhase(C)) && g++ < 60) for (const C of Object.values(G.C)) if (!C.done && inPhase(C)) { roundMatches(C).forEach(m => record(m, quick(m))); compNext(C) } if (c.k === 'sp' && !G.C.LCP) { startLCP(); const C = G.C.LCP; while (!C.done) { roundMatches(C).forEach(m => record(m, quick(m))); compNext(C) } } }
   if (c.k === 'off') { aiMarket(last); mkWeek(last) } if (c.k === 'mk') mkWeek(1); if (c.k === 'pro') { rollover(); budYear(); jobOffers(2); slotOffers(); }
-  G.step++; if (G.step >= CAL.length) { G.step = 0; startSeason(); mail(`Empieza ${G.year}`, `Objetivo del split: ${objTxt()}.`) }
+  G.step++; if (G.step >= CAL.length) { G.step = 0; startSeason(); mail(`Empieza ${G.year}`, `Objetivo del split: ${objTxt()}.`); camRem(); if (typeof bkPut === 'function') setTimeout(bkPut, 0) }
   const n = cur(); if (n.w === 0 && G.step) { if (n.k === 'in') startInt(); if (n.k === 'mk') { openWin(); mkRound(.3); rumors() } if (n.k === 'sp') { startSplit(n.s); youth(); academyTurn(); mail(`Empieza el split de ${SPN[n.s]}`, `Objetivo: ${objTxt()}.`) } if (n.k === 'pro') { startPro(); renCt(); openWin(1); const e = RO[G.my].filter(p => p.c <= G.year); if (e.length) mail('Contratos que se acaban esta semana', `${e.map(p => p.n).join(', ')} se irán libres si no renuevas ya.`) } if (n.k === 'off') { mail('Empieza la pretemporada', 'Cuatro semanas para fichar, vender, negociar plazas y preparar el año.'); rumors() } }
   weekLife(); bidWeek();
   SV = {}; idx(); fixLineup();

@@ -30,4 +30,4 @@ function roadEnd(win, dv, op, ko) {
 }
 // ---------- Importancia de un partido ----------
 const isFin = m => { const C = G.C[m.c], S = C.st.at(-1); return S.k === 'br' && S.b.length === 1 && C.st.length === defOf(C).length && S.r === BR[S.t].r.length - 1 && /final/i.test(BR[S.t].l[S.r]) };
-const stageTxt = m => { const C = G.C[m.c], S = C.st.at(-1), L = LI[C.lg]?.n || TN[C.id] || '', n = C.nm.replace(L, '').replace(/^[\s,:]+/, ''), t = S.k === 'br' ? BR[S.t].l[S.r].toLowerCase() : S.k === 'sw' ? `ronda ${S.r + 1}` : `jornada ${S.r + 1}`, x = [n, t].filter(Boolean).join(', '); return x[0].toUpperCase() + x.slice(1) };
+const stageTxt = m => { const C = G.C[m.c], S = C.st.at(-1), L = LI[C.lg]?.n || TN[C.id] || '', n = C.nm.replace(L, '').replace(/^[\s,:]+/, ''), t = S.k === 'br' ? stN(S, m).toLowerCase() : S.k === 'sw' ? `ronda ${S.r + 1}` : `jornada ${S.r + 1}`, x = [n, t].filter(Boolean).join(', '); return x[0].toUpperCase() + x.slice(1) };

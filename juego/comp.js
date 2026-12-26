@@ -29,6 +29,11 @@ const BR = {
   pr: { r: [['S1 S2'], ['W1 S3']], o: 'W2 L2 L1', l: ['Final de aspirantes', 'Por la plaza'] }
 };
 BR.se4 = { r: [['S1 S4', 'S2 S3'], ['W1 W2']], o: 'W3 L3 L1 L2', l: ['Semifinales', 'Final'] };
+// Nombre de cada cruce, ronda a ronda. La ronda anterior a la final de perdedores es siempre la semifinal
+const _g = 'Final de ganadores', _p = 'Final de perdedores', _s = 'Semifinal de perdedores', _r = n => `Ronda ${n} de perdedores`, _w = 'Semifinales de ganadores', _f = 'Gran final';
+const BN = { de8: ['Cuartos de ganadores', [_w, _w, _r(1), _r(1)], _r(2), [_g, _s], _p, _f], de6a: [_w, _r(1), [_g, _s], _p, _f], de6c: ['Ronda 1', _w, [_g, _s], _p, _f], de6g: ['Ronda 1', [_w, _w, _r(1)], [_r(2), _g], _s, _p, _f], de4: [_w, [_g, _s], _p, _f], gsl: ['Apertura', ['Partido de ganadores', 'Partido de eliminación'], 'Partido decisivo'], koth: [['Ronda 1', 'Primera plaza'], 'Ronda 2', 'Ronda 3', 'Segunda plaza'] };
+const brN = (t, r, i = 0) => { const x = (BN[t] || BR[t].l)[r]; return Array.isArray(x) ? x[i] ?? x[0] : x };
+const stN = (S, m) => brN(S.t, S.r, m?.x);
 const GR = 'ABCDEFGH';
 const snake = (S, g) => { const o = Array.from({ length: g }, () => []); S.forEach((t, i) => { const r = Math.floor(i / g), c = i % g; o[r % 2 ? g - 1 - c : c].push(t) }); return o };
 // Constructores de fase: R = rondas que ocupa
@@ -78,15 +83,15 @@ function beginStage(C) {
 }
 const tok = (b, t) => { const n = +t.slice(1) - 1; return t[0] === 'S' ? b.sd[n] : t[0] === 'W' ? b.w[n] : b.l[n] };
 function roundMatches(C) {
-  if (C.done) return []; const S = C.st.at(-1), d = defOf(C)[C.st.length - 1], R = C.R[C.st.length - 1], bo = typeof d.bo === 'function' ? d.bo(S.r, R) : d.bo, mk = (a, b, g, bb) => ({ a, b, bo: bb || bo, c: C.id, g });
+  if (C.done) return []; const S = C.st.at(-1), d = defOf(C)[C.st.length - 1], R = C.R[C.st.length - 1], bo = typeof d.bo === 'function' ? d.bo(S.r, R) : d.bo, mk = (a, b, g, bb, x) => ({ a, b, bo: bb || bo, c: C.id, g, x });
   if (d.k === 'rr') return (S.sc[S.r] || []).map(([a, b]) => mk(a, b));
   if (d.k === 'sw') return (S.pr || (S.pr = swPair(S, d))).map(([a, b]) => mk(a, b, 0, d.wl && (S.tb[a][0] === 2 || S.tb[a][1] === 2) ? 3 : 0));
-  return S.b.flatMap((b, g) => BR[S.t].r[S.r].map(m => { const [p, q] = m.split(' '); return mk(tok(b, p), tok(b, q), g) }));
+  return S.b.flatMap((b, g) => BR[S.t].r[S.r].map((m, x) => { const [p, q] = m.split(' '); return mk(tok(b, p), tok(b, q), g, 0, x) }));
 }
 function swPair(S, d) { let A = S.sd.filter(t => !d.wl || (S.tb[t][0] < 3 && S.tb[t][1] < 3)); A = shuf(A).sort((a, b) => S.tb[b][0] - S.tb[a][0]); const P = []; while (A.length > 1) { const a = A.shift(), m = S.met[a] || [], same = b => S.tb[a][0] === S.tb[b][0]; let j = A.findIndex(b => same(b) && !m.includes(b) && lgOf(a) !== lgOf(b)); if (j < 0) j = A.findIndex(b => same(b) && !m.includes(b)); if (j < 0) j = A.findIndex(b => !m.includes(b)); const b = A.splice(Math.max(0, j), 1)[0]; (S.met[a] = m).push(b); (S.met[b] = S.met[b] || []).push(a); P.push([a, b]) } return P }
 const lgOf = t => G.T[t].lcp ? 'LCP' : G.T[t].l;
 function compRec(m, s) {
-  const C = G.C[m.c], S = C.st.at(-1), [x, y] = s, w = x > y ? m.a : m.b, l = x > y ? m.b : m.a; const lab = S.k === 'br' ? BR[S.t].l[S.r] : S.k === 'sw' ? `Suiza, ronda ${S.r + 1}` : `Jornada ${S.r + 1}`;
+  const C = G.C[m.c], S = C.st.at(-1), [x, y] = s, w = x > y ? m.a : m.b, l = x > y ? m.b : m.a; const lab = S.k === 'br' ? stN(S, m) : S.k === 'sw' ? `Suiza, ronda ${S.r + 1}` : `Jornada ${S.r + 1}`;
   C.res.push([m.a, m.b, x, y, C.st.length - 1, lab, m.g || 0]); if (S.k !== 'br') { const T = S.tb; T[m.a][2] += x; T[m.a][3] += y; T[m.b][2] += y; T[m.b][3] += x; T[w][0]++; T[l][1]++ } else { const b = S.b[m.g || 0]; b.w.push(w); b.l.push(l); b.res.push([m.a, m.b, x, y]) }
 }
 function compNext(C) {
@@ -102,7 +107,7 @@ const dueRound = C => !C.done && inPhase(C) && now() >= C.from + Math.floor(C.r 
 const liveComps = () => Object.values(G.C).filter(dueRound);
 const matches = () => liveComps().flatMap(roundMatches);
 const myMatch = () => matches().find(m => m.a === G.my || m.b === G.my) || null;
-const matchTag = m => { const C = G.C[m.c], S = C.st.at(-1); return `${C.nm}, ${S.n.toLowerCase()}${S.k === 'br' ? ': ' + BR[S.t].l[S.r].toLowerCase() : S.k === 'sw' ? `, ronda ${S.r + 1}` : `, jornada ${S.r + 1}`}` };
+const matchTag = m => { const C = G.C[m.c], S = C.st.at(-1); return `${C.nm}, ${S.n.toLowerCase()}${S.k === 'br' ? ': ' + stN(S, m).toLowerCase() : S.k === 'sw' ? `, ronda ${S.r + 1}` : `, jornada ${S.r + 1}`}` };
 const isKO = m => G.C[m.c].st.at(-1).k === 'br';
 // ---------- Fases del año ----------
 const rkLast = l => { const L = G.L[l]; return (L.rk || L.ids).filter(t => L.ids.includes(t)).concat(L.ids.filter(t => !(L.rk || L.ids).includes(t))) };

@@ -1,15 +1,11 @@
 {
-  "version": "2.11.0",
+  "version": "2.11.1",
   "programa": 3,
   "novedades": [
-    "Barón, alma y Dragón Anciano a lo grande: cuenta atrás, el mapa se acerca al foso y un momento de retransmisión.",
-    "Robos: si el jungla se lo quita al rival en el último segundo, lo verás. Y se hablará de ello.",
-    "Cada alma da una ventaja distinta. Las mejoras se ven en el mapa, con el tiempo que les queda.",
-    "Tiempos como en el juego actual: Barón, dragones, Anciano, mejoras, campamentos e inhibidores, que vuelven a salir.",
-    "Sonidos de público de verdad: aplausos, ovaciones, murmullo, palmas, decepción y fuegos artificiales.",
-    "El mapa muestra campamentos que se limpian y vuelven, el estado de las torres, inhibidores y Nexos.",
-    "El marcador enseña los dragones de cada equipo por tipo.",
-    "Arrastra tus iconos de dragones, Barón, torres y campamentos, y el juego los usará.",
-    "Carpeta «sonidos» junto al juego para poner tus propios sonidos y tu música."
+    "Final de partida nuevo: el Nexo estalla en 3D y sus trozos forman tu escudo. La derrota tiene la suya.",
+    "Los finales son un asedio: caen las torres del Nexo, hay una última pelea y los que pierden defienden.",
+    "Desde el minuto 15 los equipos se mueven juntos y solo se separa quien abre el mapa por otra calle.",
+    "Cangrejos del río, y el tipo de cada dragón se sabe desde que sale. Los dos primeros son siempre distintos.",
+    "Arreglado: tu equipo descolocado en las tablas y el campeón que parpadeaba en el draft sin ser el elegido."
   ]
 }

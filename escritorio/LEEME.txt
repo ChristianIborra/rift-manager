@@ -4,7 +4,7 @@ RIFT MANAGER
 2. Abre "Rift Manager.exe".
 3. Si Windows avisa de que protegio tu PC: Mas informacion > Ejecutar de todas formas. Sale porque el programa no lleva firma digital.
 
-Tus imagenes (opcional): arrastralas a la ventana del juego o dejalas en la carpeta "imagenes", al lado de "Rift Manager.exe". Todas se guardan ahi. Los iconos del mapa (dragon_infernal.png, baron.png, tower.png...) van igual, con el nombre de CommunityDragon. Si cambias de carpeta el juego, llevate tambien "imagenes". Si pasas tu carpeta a otra persona, tus imagenes van dentro.
+Tus imagenes (opcional): arrastralas a la ventana del juego o dejalas en la carpeta "imagenes", al lado de "Rift Manager.exe". Todas se guardan ahi. Los iconos del mapa (dragon_infernal.png, baron.png, tower.png, scuttle.png...) van igual, con el nombre de CommunityDragon. Si cambias de carpeta el juego, llevate tambien "imagenes". Si pasas tu carpeta a otra persona, tus imagenes van dentro.
 
 Tus sonidos (opcional): la carpeta "sonidos" funciona igual. Dentro hay un LEEME.txt con los nombres.
 

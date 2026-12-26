@@ -25,6 +25,32 @@ function cineImg(ci, h) { const t = window.C3D?.tip(ci) || []; if (!CIM[ci] && c
 async function aspV(p) { const T = p.t >= 0 ? G.T[p.t] : G.T[G.my], c = { me: minT(T), op: minT(T), A: vis(T.c1), B: vis(T.c2), ia: crImg(T), nm: [[p.n, p.r]], la: [lookN(p.n)], num: p.r + 1, pose: 'cruz' }, u = await c3Foto('retrato', c, 960, 660, 0, SET.q3), e = $('#aspv'); if (e) e.innerHTML = u ? `<img src="${u}" alt="">` : '<div>La vista previa necesita las cinemáticas en 3D.</div>' }
 // ---------- Copas ----------
 const cupV = (c, z) => { const u = !G.orig && IMG['x:' + ckOf(c.comp)]; return u ? `<img src="${u}" alt="" style="width:${z}px;height:${z}px;object-fit:contain">` : cupS(z, c.big) };
+// ---------- Final de partida ----------
+// Lo que la hace distinta: qué clase de partida ha sido. [título, explicación, color de los focos]
+function finTipo(M) {
+  const g = M.g, w = !g.w, k = w ? 1 : -1, H = g.h.map(v => v * k), pe = -Math.min(...H), R = rbN(g, w ? 0 : 1).at(-1), D = M.fin && M.dn, t = G.T[M.op].n, v = riv(G.my, M.op) >= RIVD, K = v => nf(Math.round(v / 100) * 100);
+  if (g.ev.some(e => e.bd)) return w ? ['Puerta trasera', 'Os habéis colado hasta su Nexo', 'oro'] : ['Puerta trasera', 'Se han colado hasta vuestro Nexo'];
+  if (D?.k === 'elim') return ['Eliminados', D.c.comp]; if (M.fin && v) return w ? ['El derbi es vuestro', `Rivalidad con ${t}`, 'oro'] : ['El derbi se lo llevan ellos', `Rivalidad con ${t}`];
+  if (pe > 3500) return w ? ['Remontada', `Ibais ${K(pe)} de oro por detrás`, 'oro'] : ['Os remontan', `Ibais ${K(pe)} de oro por delante`];
+  if (R && R.m > g.m - 9) return ['Robo decisivo', `${R.j}, ${rbT(R)}`, 'oro']; if (g.m < 27) return w ? ['Paliza', `Nexo en ${g.m} minutos`] : ['Arrasados', `Nexo en ${g.m} minutos`]; if (Math.max(...H.map(Math.abs)) < 4000 || g.m > 42) return ['Por los pelos', `${g.m} minutos igualados`]; return null
+}
+// Escudo a buen tamaño y con su letra. Los que carga el jugador van tal cual
+async function crCv(t) {
+  const h = crest(t, 960); if (h.startsWith('<img')) return crImg(t); const m = h.match(/<text[^>]*font-size="([\d.]+)" fill="([^"]+)">([^<]*)<\/text>/), i = new Image(), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 960; i.src = 'data:image/svg+xml,' + encodeURIComponent(h.replace(/<text.*<\/text>/, '').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ').replace(/width="960" height="\d+" viewBox="0 0 48 52"/, 'width="960" height="960" viewBox="-3 -1 54 54"')); await i.decode(); x.drawImage(i, 0, 0, 960, 960);
+  if (m) { const k = 960 / 54; await document.fonts.load('800 40px "Saira Condensed"').catch(() => { }); x.font = `800 ${m[1] * k}px "Saira Condensed","Arial Narrow",sans-serif`; x.textAlign = 'center'; x.fillStyle = m[2]; x.fillText(t.t, 27 * k, 32 * k) } return c
+}
+function finDat(M) {
+  const g = M.g, w = !g.w, me = minT(G.T[G.my]), op = minT(G.T[M.op]), A = vis(me.c1); let B2 = vis(op.c1); if (B2.toLowerCase() === A.toLowerCase()) B2 = vis(op.c2); const P = [0, 1, 2, 3, 4], Z = M.fin ? M.ser?.[G.my] : null, va = (k, d, a) => k * 3 + a * 1.5 - d * 2, de = plays(M).find(c => c.dec), kd = z => `${z.k}/${z.d}/${z.a}`, S = P.map(r => Z?.find(z => z.p === M.A[r].i)), mvp = P.slice().sort((a, b) => (z => va(...z(b)) - va(...z(a)))(r => { const z = S[r] || g.pl[0][r]; return [z.k, z.d, z.a] }))[0], tk = S.every(Boolean) ? sum(S.map(z => z.k)) : 0, nx = !w && M.fin ? myMatch() : null, q = nx && G.T[nx.a === G.my ? nx.b : nx.a];
+  const fila = P.map(r => { const c = CH[M.da[r]].n, z = S[r]; return z ? [Object.keys(z.c).length > 1 ? Object.keys(z.c).map(i => CH[i].n).slice(0, 3).join(', ') : c, kd(z), `${tk ? Math.round((z.k + z.a) / tk * 100) : 0} %`, String(Object.keys(z.c).length)] : [c, kd(g.pl[0][r]), '0 %', '1'] });
+  return { me, op, A, B: B2, ia: crImg(me), ib: crImg(op), nm: M.A.map(p => p.n), la: M.A.map(p => lookN(p.n)), fila, mvp, serie: M.fin && M.m.bo > 1 ? `${M.s[0]}-${M.s[1]}` : '', dec: de ? `Lo decidió el minuto ${Math.floor(de.a)}: ${tr(de.t)}` : `${g.m} minutos de partida`, tipo: finTipo(M), sig: q ? `Siguiente partido: ${q.n}` : '', titulo: tr(w ? 'VICTORIA' : 'DERROTA') }
+}
+const finOn = () => SET.fina && SET.anim && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function finC(M) { // solo tras una partida jugada. Si el ordenador no puede con el 3D, dibujada
+  if (!finOn() || !M.g?.end) return; const w = !M.g.w, c = finDat(M), d3 = c3On() && await c3Load(); M.finV = 1; if (!d3) return playC2(w ? 'finG' : 'finP', c, 1);
+  const box = $('#cine'), cv = box.querySelector('canvas:not(.c3d)'); cineOn?.(); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); box.hidden = false; box.focus(); let cut = 0, stop = null; cineAt = performance.now() - 900; cineK = 'fina'; cineOn = () => { cut = 1; stop?.() }; await c3Q.catch(() => { }); [c.ia, c.ib] = await Promise.all([crCv(c.me).catch(() => c.ia), crCv(c.op).catch(() => c.ib)]);
+  const cierra = () => { AU.corta('cine', .6); box.hidden = true; cineOn = null }; if (cut) return cierra(); AU.corta('cama', .4); AU.baja(w ? 4.8 : 14, .12);
+  const r = await new Promise(ok => { stop = C3D.pon([w ? 'victoria' : 'derrota'], c, { q: SET.q3, caja: box, capa: cv, lista: () => AU.final(w, !!c.serie), fin: () => ok(1), fallo: () => ok(0) }); if (cut) stop() }); if (!r && !cut) { cierra(); return playC2(w ? 'finG' : 'finP', c, 1) } cierra()
+}
 // ---------- Reproducción ----------
 const ld3 = s => { const o = new Image(); o.src = s; return o };
 function ctx3(k, c) {
@@ -36,7 +62,7 @@ async function playCine(k, c, force) {
   if (!force && (SET.cine === 0 || SET.cine === 1 && !IMP.includes(k))) return; const cort = k === 'road' && (G.cvis || {})[c.city], L = L3D[cort ? 'roadC' : k], still = !SET.anim || matchMedia('(prefers-reduced-motion: reduce)').matches; if (k === 'road' && c.city) (G.cvis = G.cvis || {})[c.city] = 1; if (!L || !c3On() || still) return k === 'boot' ? undefined : playC2(k, c, force);
   const box = $('#cine'), cv = box.querySelector('canvas:not(.c3d)'); cineOn?.(); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); box.hidden = false; box.focus(); const cg = document.createElement('div'); cg.className = 'crg'; cg.innerHTML = 'Preparando la escena<i></i>'; box.append(cg); let cut = 0, stop = null; cineAt = performance.now(); cineK = k; cineOn = () => { cut = 1; stop?.() };
   const cierra = () => { AU.corta('cine', .8); cg.remove(); box.hidden = true; cineOn = null; AU.bed(MS?.v === 'live') }, dibujo = () => { cierra(); return k === 'boot' ? undefined : playC2(k, c, force) }; AU.theme(CTH[k] ? CTH[k](c) : 'tension', 1); if (!await c3Load()) return cut ? cierra() : dibujo(); if (cut) return cierra(); await c3Q.catch(() => { });
-  const D = ctx3(k, c); D.corto = !!cort; const r = await new Promise(ok => { stop = C3D.pon(L.filter(s => s !== 'camino' || D.path?.length || D.pathB?.length), D, { q: SET.q3, caja: box, capa: cv, espera: p => cg.style.setProperty('--p', Math.round(p * 100) + '%'), lista: () => { cg.remove(); cineAt = performance.now() }, escena: (id, i) => { if ((id === 'pabellon' || id === 'estadio') && (D.fin || D.ex?.includes('pir'))) AU.fuegos(7, .4, .62); if (S3D[id]) id === 'nexo' ? setTimeout(() => !cut && AU.play('boom'), 1250) : AU.play(S3D[id]); if ((k === 'title' || k === 'roadW') && i) AU.crowd(2.6) }, fin: () => ok(1), fallo: () => ok(0) }); if (cut) stop() });
+  const D = ctx3(k, c); D.corto = !!cort; const r = await new Promise(ok => { stop = C3D.pon(L.filter(s => (s !== 'nexo' || !c.sinN) && (s !== 'camino' || D.path?.length || D.pathB?.length)), D, { q: SET.q3, caja: box, capa: cv, espera: p => cg.style.setProperty('--p', Math.round(p * 100) + '%'), lista: () => { cg.remove(); cineAt = performance.now() }, escena: (id, i) => { if ((id === 'pabellon' || id === 'estadio') && (D.fin || D.ex?.includes('pir'))) AU.fuegos(7, .4, .62); if (S3D[id]) id === 'nexo' ? setTimeout(() => !cut && AU.play('boom'), 1250) : AU.play(S3D[id]); if ((k === 'title' || k === 'roadW') && i) AU.crowd(2.6) }, fin: () => ok(1), fallo: () => ok(0) }); if (cut) stop() });
   if (!r && !cut) return dibujo(); cierra()
 }
 const cineBoot = ci => playCine('boot', { me: minT(G.T[G.my]), op: minT(G.T[G.my]), city: ci, comp: '', year: G.year, big: 0 });

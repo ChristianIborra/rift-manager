@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.11.1
+
+- **Final de partida en 3D** (`cine3d/final.js`): victoria y derrota, con versión larga al acabar la serie. Cambia según la partida: remontada, paliza, robo decisivo, puerta trasera, derbi. Se salta con un clic y se quita en Ajustes. Sin 3D, sale dibujada.
+- **Asedio al Nexo** (`match.js`): con un inhibidor abierto, el minuto siguiente el equipo entra junto, caen las dos torres del Nexo, hay una última pelea y cae el Nexo. La defensa puede aguantar. Las torres del Nexo vuelven a los 3 minutos. Pocas veces hay puerta trasera.
+- **Movimiento**: desde el 15 se juega en grupo.
+- **Cangrejos del río**: a los 2:55 y cada 2:30.
+- **Dragones**: los tres tipos se fijan al empezar y se enseñan desde que salen.
+- Arreglos: fila propia en las tablas, destello del draft y textos que se pisaban en su resumen.
+
 ## 2.11.0
 
 - **Barón, alma y Dragón Anciano** (`momentos.js`): cuenta atrás con la cámara en el foso, momento de retransmisión que se puede saltar y desactivar, auras en el mapa y tiempo restante en el marcador.

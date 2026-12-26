@@ -1,31 +1,44 @@
 // Draft y partida: asignación de campeones, simulación minuto a minuto y movimiento en el mapa
-const masOf = (p, c, r = p.r) => { const m = p.ch.find(x => x[0] === c); return (m ? m[1] : 50) - (CH[c].rs.includes(r) ? 0 : 26) - (p.r === r ? 0 : 10) };
-const cScore = (p, c, r = p.r) => (masOf(p, c, r) - 75) / 9 + [-1.6, 0, 1.2, 2.6][G.tier[c]];
+const masOf = (p, c, r = p.r) => { const m = p.ch.find(x => x[0] === c); return (m ? m[1] : 50 + afin(p, c)) - (CH[c].rs.includes(r) ? 0 : 26) - (p.r === r ? 0 : 10) };
+const cScore = (p, c, r = p.r) => (masOf(p, c, r) - 75) / 9 + [-1.6, 0, 1.2, 2.6][G.tier[c]] + difM(c, masOf(p, c, r));
 const PERM = (() => { const o = [], f = (a, r) => r.length ? r.forEach((x, i) => f([...a, x], r.filter((_, j) => j !== i))) : o.push(a); f([], [0, 1, 2, 3, 4]); return o })();
 // mejor reparto de picks (1 a 5) entre las cinco posiciones
 function assign(L, picks) { let b = null, bs = -1e9; const n = picks.length, seen = new Set(); for (const P of PERM) { const q = P.slice(0, n), k = q.join(); if (seen.has(k)) continue; seen.add(k); let s = 0; for (let i = 0; i < n; i++) s += cScore(L[q[i]], picks[i], q[i]) + (CH[picks[i]].rs.includes(q[i]) ? 0 : -9); if (s > bs) { bs = s; b = q } } const D = Array(5).fill(null); picks.forEach((c, i) => D[b[i]] = c); return { D, s: bs, ok: picks.every((c, i) => CH[c].rs.includes(b[i])) } }
 const CP = D => { const c = D.filter(x => x != null).map(x => CH[x]); return { tank: sum(c.map(x => x.t)), cc: sum(c.map(x => x.c)), ap: c.filter(x => x.d !== 'A').length, ad: c.filter(x => x.d !== 'M').length } };
-function compVal(D) { const q = CP(D); let v = 0; const w = []; if (!q.tank) { v -= 1; w.push('Falta alguien que aguante delante') } else if (q.tank >= 2 && q.tank <= 5) v += .5; if (q.cc < 3) { v -= .8; w.push('Poco control para iniciar') } else v += .3; if (!q.ap) { v -= 1; w.push('Sin daño mágico: se comprarán armadura') } if (!q.ad) { v -= .7; w.push('Sin daño físico') } for (const [a, b] of DUO) if (D.includes(a) && D.includes(b)) { v += .7; w.push(`Buena pareja: ${CH[a].n} y ${CH[b].n}`) } return { v, w } }
-function draftVal(L, D, E, sty) { let v = compVal(D).v; for (let r = 0; r < 5; r++) { v += cScore(L[r], D[r], r) * .42; const a = CH[D[r]].y, b = CH[E[r]].y; v += BEATS[a] === b ? .45 : BEATS[b] === a ? -.45 : 0 } for (const [a, b] of HARD) { if (D.includes(a) && E.includes(b)) v += .4; if (E.includes(a) && D.includes(b)) v -= .4 } const n = D.filter(c => CH[c].y === sty).length; return v + (n >= 3 ? 1.5 : n === 2 ? .5 : n === 0 ? -.8 : 0) }
+function compVal(D) { const q = CP(D), c = D.filter(x => x != null).map(x => CH[x]); let v = 0; const w = []; if (!q.tank) { v -= 1; w.push('Falta alguien que aguante delante') } else if (q.tank >= 2 && q.tank <= 5) v += .5; if (q.cc < 3) { v -= .8; w.push('Poco control para iniciar') } else v += .3; if (!q.ap) { v -= 1; w.push('Sin daño mágico: se comprarán armadura') } if (!q.ad) { v -= .7; w.push('Sin daño físico') } const S = synL(D); v += synV(S); for (const s of S.slice(0, 2)) if (s.v >= .5) w.push(`Buena pareja: ${CH[s.a].n} y ${CH[s.b].n}`); if (c.length > 3 && !c.some(x => x.f.eng)) { v -= .4; w.push('Nadie para iniciar las peleas') } return { v, w } }
+function draftVal(L, D, E, sty) { let v = compVal(D).v; for (let r = 0; r < 5; r++) { v += cScore(L[r], D[r], r) * .42; const a = CH[D[r]].y, b = CH[E[r]].y; v += BEATS[a] === b ? .45 : BEATS[b] === a ? -.45 : 0 } for (const [a, b] of HARD) { if (D.includes(a) && E.includes(b)) v += .4; if (E.includes(a) && D.includes(b)) v -= .4 } v += cruV(cruL(D, E)) - cruV(cruL(E, D)); const n = sum(D.map(c => CH[c].y === sty ? 1 : CH[c].y2 === sty ? .5 : 0)); return v + (n >= 3 ? 1.5 : n >= 2 ? .5 : n < 1 ? -.8 : 0) }
 const PH = { E: [3.5, 0, -4], S: [-3.5, 0, 4.5], T: [-1, 2, 0], L: [0, 1.5, 0], P: [1.5, 1, -1.5] };
 const DRK = ['infernal', 'de montaña', 'de océano', 'de nubes', 'hextech', 'quimtech'], NM = () => G.orig ? { b: 'Coloso', h: 'Ariete', l: 'Enjambre' } : { b: 'Barón Nashor', h: 'Heraldo', l: 'Larvas del Vacío' };
 // El draft ayuda, pero tiene tope: nunca pasa de un 65 % entre equipos igualados
 const draftEff = (d, rp = 0) => 2.7 * Math.tanh((d * .8 + rp) / 2.7);
 function mkGame(A, B, da, db, sa, sb, sA, sB, side) {
   const va = draftVal(A, da, db, sa), vb = draftVal(B, db, da, sb), rp = BEATS[sa] === sb ? 1.4 : BEATS[sb] === sa ? -1.4 : 0, pl = () => [0, 1, 2, 3, 4].map(() => ({ k: 0, d: 0, a: 0, cs: 0, g: 500, lv: 1, dead: 0, dmg: 0 }));
-  return { m: 0, g: 0, side, D: sA - sB + draftEff(va - vb, rp) + difK(), va: r1(va), vb: r1(vb), rp, sa, sb, A, B, da, db, k: [0, 0], tw: [0, 0], dr: [0, 0], dk: [[], []], ba: [0, 0], hr: [0, 0], vg: [0, 0], pl: [pl(), pl()], lt: [[0, 0, 0], [0, 0, 0]], pq: [[0, 0, 0], [0, 0, 0]], h: [0], ev: [], end: 0, w: 0, bo: 0, nd: 6, nb: 22 };
+  return { m: 0, g: 0, side, D: sA - sB + draftEff(va - vb, rp) + difK(), va: r1(va), vb: r1(vb), rp, sa, sb, A, B, da, db, k: [0, 0], tw: [0, 0], dr: [0, 0], dk: [[], []], ba: [0, 0], hr: [0, 0], vg: [0, 0], pl: [pl(), pl()], ph: [phOf(da), phOf(db)], rh: [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], lt: [[0, 0, 0], [0, 0, 0]], pq: [[0, 0, 0], [0, 0, 0]], h: [0], ev: [], end: 0, w: 0, bo: 0, nd: 6, nb: 22 };
 }
 // Cada minuto decide qué pasa y quién participa. El oro sale solo de lo que se ve: súbditos, bajas, placas, torres y objetivos
 const CSR = [[9.8, 9], [8.5, 7], [10.4, 9.4], [10.2, 10.8], [1.5, .8]], LNR = { top: 0, mid: 2, bot: 3 }, LNS = ['top', 'mid', 'bot'], DTH = lv => .16 + lv * .042;
 const FO = { top: [0, 1], mid: [2, 1, 4], bot: [3, 4, 1], jg: [1, 2] }, sig = x => 1 / (1 + Math.exp(-x));
 const vivos = (g, s, f = .5) => [0, 1, 2, 3, 4].filter(r => !(g.pl[s][r].dead > g.m - 1 + f)), oro = (g, e, s, r, x) => { g.pl[s][r].g += x; (e.gd = e.gd || []).push([s, r, x]) }, oroT = (g, e, s, x) => { for (let r = 0; r < 5; r++) oro(g, e, s, r, x / 5) };
 const pesa = (L, w) => { let q = rnd() * sum(L.map(w)); for (const r of L) if ((q -= w(r)) < 0) return r; return L.at(-1) };
+const KW = { A: 1.25, D: 1.1, S: .75, T: .75 };
+// Definitivas: a partir del nivel 6, y con un par de minutos de espera que bajan con el nivel
+const rOk = (g, s, r) => g.pl[s][r].lv > 5 && (g.rh?.[s][r] || 0) <= g.m, rN = (g, s, L) => L.filter(r => rOk(g, s, r)).length, rUsa = (g, s, L, n) => L.filter(r => rOk(g, s, r)).slice(0, n).forEach(r => g.rh[s][r] = g.m + (g.pl[s][r].lv > 15 ? 2 : 3));
+const VRB = { K: 'levanta', S: 'aturde', T: 'inmoviliza', A: 'arrastra', X: 'atrapa', D: 'duerme', M: 'asusta', E: 'empuja', L: 'frena' }, vrb = c => { const k = [...CH[c].kt[4]].find(x => VRB[x]); return k ? VRB[k] : '' };
+// Cuenta una pelea ganada con las habilidades de quienes estaban allí
+function relato(g, s, e, k) {
+  const D = s ? g.db : g.da, X = s ? g.da : g.db, L = s ? g.B : g.A, V = s ? g.A : g.B, P = e.pt[s].filter(r => rOk(g, s, r)), [r, v] = e.kl[0], n = CH[D[r]].n; let S = null; for (const a of P) for (const b of e.pt[s]) if (a !== b) { const y = synAB(D[a], D[b]); if (y && y[0] >= .5 && (!S || y[0] > S[0])) S = [y[0], a, b] }
+  const I = P.filter(q => CH[D[q]].f.eng && vrb(D[q])).sort((a, b) => CH[D[b]].f.hc - CH[D[a]].f.hc)[0];
+  if (S && k > 1 && rnd() < .7) return `${L[S[1]].n} y ${L[S[2]].n} combinan ${CH[D[S[1]]].n} y ${CH[D[S[2]]].n}: ${k} bajas`;
+  if (I != null && k > 1 && rnd() < .75) return I === r ? `${L[I].n} entra con la R de ${CH[D[I]].n}, ${vrb(D[I])} a ${k} y remata` : `${L[I].n} ${vrb(D[I])} a ${k} con la R de ${CH[D[I]].n} y ${L[r].n} remata`;
+  if (k === 1 && I != null && I !== r && rnd() < .5) return `${L[I].n} ${vrb(D[I])} a ${V[v].n} con ${CH[D[I]].n} y ${L[r].n} lo remata`;
+  if (k === 1 && CH[D[r]].ro[0] === 'A' && rnd() < .4) return `${L[r].n} aparece con ${n} y elimina a ${V[v].n}`; return ''
+}
 // Reparte las bajas de una jugada entre los que están allí. pt: participantes de cada equipo
 function baja(g, s, n, at, f, pt, all) {
-  const P = g.pl[s], Q = g.pl[1 - s], L = s ? g.B : g.A, vs = [], kl = [], e = { m: g.m, s, ty: 'kill', kl, as: [], at, f, pt, all }; let V = pt[1 - s].filter(r => !(Q[r].dead > g.m - 1 + f)); const K = pt[s].filter(r => !(P[r].dead > g.m - 1 + f)); if (!K.length) return null;
-  while (vs.length < n && V.length) { const v = pesa(V, r => [1.35, .72, 1, 1.15, 1.35][r]); vs.push(v); V = V.filter(r => r !== v) }
+  const P = g.pl[s], Q = g.pl[1 - s], cs = s ? g.db : g.da, cv = s ? g.da : g.db, L = s ? g.B : g.A, vs = [], kl = [], e = { m: g.m, s, ty: 'kill', kl, as: [], at, f, pt, all }; let V = pt[1 - s].filter(r => !(Q[r].dead > g.m - 1 + f)); const K = pt[s].filter(r => !(P[r].dead > g.m - 1 + f)); if (!K.length) return null;
+  while (vs.length < n && V.length) { const as = pt[s].some(r => CH[cs[r]].ro[0] === 'A'), v = pesa(V, r => [1.35, .72, 1, 1.15, 1.35][r] * (CH[cv[r]].t > 1 ? .85 : !CH[cv[r]].t && as && !CH[cv[r]].f.das ? 1.25 : 1) * (s && g.foc === r ? 1.3 : 1)); vs.push(v); V = V.filter(r => r !== v) }
   for (const v of vs) {
-    const r = pesa(K, r => [2.3, 1.5, 2.45, 3.5, .45][r] * (1 + (ov(L[r]) - 70) / 60)), fb = !(g.k[0] + g.k[1]), rich = clamp((Q[v].g - P[r].g) * .16, 0, 400); P[r].k++; Q[v].d++; g.k[s]++; kl.push([r, v]); oro(g, e, s, r, (fb ? 400 : 300) + rich); P[r].dmg += ri(600, 1800);
+    const r = pesa(K, r => [2.3, 1.5, 2.45, 3.5, .45][r] * (KW[CH[cs[r]].ro[0]] || 1) * (!s && g.foc === r ? 1.35 : 1) * (1 + (ov(L[r]) - 70) / 60)), fb = !(g.k[0] + g.k[1]), rich = clamp((Q[v].g - P[r].g) * .16, 0, 400); P[r].k++; Q[v].d++; g.k[s]++; kl.push([r, v]); oro(g, e, s, r, (fb ? 400 : 300) + rich); P[r].dmg += ri(600, 1800);
     const as = K.filter(q => q !== r && rnd() < (q === 4 ? .92 : q === 1 ? .8 : .66)); as.forEach(q => { P[q].a++; e.as.push(q); oro(g, e, s, q, 150 / as.length) }); Q[v].dead = g.m - 1 + f + DTH(Q[v].lv)
   } return kl.length ? e : null
 }
@@ -38,23 +51,23 @@ function tick(g) {
   g.m++; const m = g.m, ph = m < 15 ? 0 : m < 28 ? 1 : 2, d = g.D + PH[g.sa][ph] * .7 - PH[g.sb][ph] * .7 + g.bo, out = [], sc = g.k[0] + g.k[1]; g.ls ||= [0, 0, 0, 0, 0]; g.mo = (g.mo || 0) * .82 + nrm() * .3;
   for (const s of [0, 1]) g.pl[s].forEach(p => { p.b0 = p.g; p.c0 = p.cs });
   // Fuerza del momento: nivel, dinámica, oro y mejoras. Con mucha ventaja cada vez pesa menos
-  const bf = g.bf && g.bf.t >= m ? (g.bf.q ? -1 : 1) : 0, fz = d * .056 + g.mo + .62 * Math.tanh(g.g / 9000) + bf * .4, up = f => vivos(g, 0, f).length - vivos(g, 1, f).length;
+  const bf = g.bf && g.bf.t >= m ? (g.bf.q ? -1 : 1) : 0, fz = d * .056 + g.mo + (g.ph ? (g.ph[0][ph] - g.ph[1][ph]) * .13 : 0) + .62 * Math.tanh(g.g / 9000) + bf * .4, up = f => vivos(g, 0, f).length - vivos(g, 1, f).length;
   // Súbditos y oro pasivo
   g.ls.forEach((v, r) => g.ls[r] = clamp(v * .95 + (ov(g.A[r]) - ov(g.B[r])) * .008 + d * .005 + nrm() * .14, -1.6, 1.6));
-  for (const s of [0, 1]) g.pl[s].forEach((p, r) => { const aus = clamp((p.dead || 0) - (m - 1), 0, 1), cs = m < 2 ? 0 : CSR[r][m > 15 ? 1 : 0] * (.86 + rnd() * .28) * (1 + (s ? -1 : 1) * g.ls[r] * .1) * (1 - aus) * (m === 2 ? .7 : 1); p.cs += cs; p.g += (m > 1 ? 122 : 20) + cs * (r === 1 ? 23.5 : 21.5) + (r === 4 && m > 2 ? 58 : 0) });
+  for (const s of [0, 1]) g.pl[s].forEach((p, r) => { const aus = clamp((p.dead || 0) - (m - 1), 0, 1), cs = m < 2 ? 0 : CSR[r][m > 15 ? 1 : 0] * (.86 + rnd() * .28) * (1 + (s ? -1 : 1) * g.ls[r] * .1 + (!s && g.foc != null ? r === g.foc ? .09 : -.02 : 0)) * (1 - aus) * (m === 2 ? .7 : 1); p.cs += cs; p.g += (m > 1 ? 122 : 20) + cs * (r === 1 ? 23.5 : 21.5) + (r === 4 && m > 2 ? 58 : 0) });
   const gana = x => rnd() < sig(x) ? 0 : 1, NMm = NM(), xq = g.xq || []; g.xq = null; for (const e of xq) { e.m = m; out.push(e); if (e.ty !== 'move') g.ev.push(e) }
   // ¿Hay objetivo este minuto?
   const O = g.nd === m && !g.al ? 'dr' : g.nb === m ? 'ba' : m === 15 ? 'hr' : m === 7 ? 'vg' : null, OA = O === 'dr' ? 'drake' : 'baron';
   let gan = null, dif = 0; const yaK = xq.find(e => e.ty === 'kill'); if (yaK) { gan = yaK.s; dif = yaK.kl.length }
   // Peleas
-  if (!yaK && m > 1 && rnd() < (m < 4 ? .2 : m < 9 ? .45 : m < 15 ? .52 : m < 24 ? .42 : .47) + (O && m > 12 ? .28 : 0)) {
+  if (!yaK && m > 1 && rnd() < (m < 4 ? .2 : m < 9 ? .45 : m < 15 ? .52 : m < 24 ? .42 : .47) * (g.ph && m < 15 ? 1 + (g.ph[0][0] + g.ph[1][0] - 5.6) * .12 : 1) + (O && m > 12 ? .28 : 0)) {
     const a0 = vivos(g, 0, .56), a1 = vivos(g, 1, .56);
     if (a0.length && a1.length) {
-      const gran = m > 13 && rnd() < (O ? .85 : .42) && a0.length > 2 && a1.length > 2, s = gana(fz + (a0.length - a1.length) * .5), at = gran ? O ? OA : pick(['mid', 'mid', 'river', 'river2', 'jg']) : O && m > 5 ? OA : pick(m < 15 ? ['top', 'mid', 'bot', 'bot', 'jg'] : ['top', 'mid', 'bot', 'jg', 'river']);
+      const gran = m > 13 && rnd() < (O ? .85 : .42) && a0.length > 2 && a1.length > 2, s = gana(fz + (a0.length - a1.length) * .5 + (g.rh ? (rN(g, 0, a0) - rN(g, 1, a1)) * .12 : 0)), at = gran ? O ? OA : pick(['mid', 'mid', 'river', 'river2', 'jg']) : O && m > 5 ? OA : pick(m < 15 ? ['top', 'mid', 'bot', 'bot', 'jg'] : ['top', 'mid', 'bot', 'jg', 'river']);
       let pt; if (gran) pt = [a0, a1].map(A => A.filter(r => r !== 0 || rnd() < .75)); else { const Z = FO[at] || (at === 'drake' ? [1, 3, 4, 2] : at === 'baron' ? [1, 0, 2, 4] : [1, 2, 4]); pt = [a0, a1].map((A, t) => { const q = A.filter(r => Z.includes(r)); return t === s ? q : q.slice(0, 2 + (rnd() < .5 ? 1 : 0)) }); for (const t of [0, 1]) if (!pt[t].length) pt[t] = [pick(t ? a1 : a0)] }
       const mx = pt[1 - s].length, n = Math.min(mx, gran ? 1 + ri(0, 2) + (rnd() < .5 ? 1 : 0) + (rnd() < .2 ? 1 : 0) : 1 + (rnd() < (m < 14 ? .16 : .3) ? 1 : 0)), perd = Math.min(pt[s].length - 1, gran ? rnd() < .62 ? ri(1, Math.min(2, n)) : 0 : rnd() < .17 ? 1 : 0), f = O ? .5 : .52 + rnd() * .08;
       const e = baja(g, s, n, at, f, pt, gran), c = perd > 0 && baja(g, 1 - s, perd, at, f + .035, pt, gran);
-      if (e) { const k = e.kl.length, [r, v] = e.kl[0], L = s ? g.B : g.A, V = s ? g.A : g.B, ch = CH[(s ? g.db : g.da)[r]].n; e.big = k > 2 || !sc ? 1 : 0; e.t = !sc ? `¡Primera sangre! ${L[r].n} caza a ${V[v].n}` : k === 1 ? pick([`${L[r].n} caza a ${V[v].n} con ${ch}`, at === 'jg' || at === 'river' ? `${L[r].n} pilla solo a ${V[v].n}` : `${L[r].n} gana el duelo a ${V[v].n}`, `Emboscada: cae ${V[v].n}`]) : k < 4 ? `Pelea ganada, ${k} bajas. ${L[r].n} brilla con ${ch}` : k === 4 ? `Cuatro muertos. ${L[r].n} arrasa con ${ch}` : `¡Ace! ${L[r].n} limpia la grieta con ${ch}`; pon(g, out, e); gan = s; dif = k - (c ? c.kl.length : 0) }
+      if (e) { const k = e.kl.length, [r, v] = e.kl[0], L = s ? g.B : g.A, V = s ? g.A : g.B, ch = CH[(s ? g.db : g.da)[r]].n; e.big = k > 2 || !sc ? 1 : 0; e.t = !sc ? `¡Primera sangre! ${L[r].n} caza a ${V[v].n}` : k === 1 ? pick([`${L[r].n} caza a ${V[v].n} con ${ch}`, at === 'jg' || at === 'river' ? `${L[r].n} pilla solo a ${V[v].n}` : `${L[r].n} gana el duelo a ${V[v].n}`, `Emboscada: cae ${V[v].n}`]) : k < 4 ? `Pelea ganada, ${k} bajas. ${L[r].n} brilla con ${ch}` : k === 4 ? `Cuatro muertos. ${L[r].n} arrasa con ${ch}` : `¡Ace! ${L[r].n} limpia la grieta con ${ch}`; if (sc && k < 4) { const t = relato(g, s, e, k); if (t) e.t = t } if (g.rh && m > 5) for (const t of [0, 1]) rUsa(g, t, pt[t], gran ? 5 : 1); pon(g, out, e); gan = s; dif = k - (c ? c.kl.length : 0) }
       if (c) { const [r, v] = c.kl[0]; c.t = c.kl.length > 1 ? `Se llevan ${c.kl.length} por delante antes de caer` : `${(s ? g.A : g.B)[r].n} se lleva a ${(s ? g.B : g.A)[v].n}`; pon(g, out, c) } if (dif <= 0) gan = null
     }
   }
@@ -159,14 +172,14 @@ class Live {
     const cal = (l, k = .042) => { const i = LNS.indexOf(l), own = this.lin(a.sd, i), u = this.fr[l] + dir * k; return along(l, a.sd ? Math.min(own + .03, Math.max(u, this.fr[l])) : Math.max(own - .03, Math.min(u, this.fr[l]))) };
     if (men > 1 && m > 12) { const i = LNS.map((l, i) => [i, Math.abs(this.fr[l] - (a.sd ? 1 : 0))]).sort((x, y) => x[1] - y[1])[0][0], u = this.lin(a.sd, i); return along(LNS[i], clamp(u - dir * -.025, .02, .98)) }
     if (a.r === 1 && !(this.ob && m > 8)) return mir(a.sd, CAMP[a.c]);
-    if (this.ob && (m > 13 ? a.r !== 0 : a.r === 1 || a.r === 4)) { const P = PIT[this.ob], F = mir(a.sd, FNT), d = dst(F, P); return [P[0] + (F[0] - P[0]) / d * 8, P[1] + (F[1] - P[1]) / d * 8] }
+    const spl = this.spl ||= [0, 1].map(s => { const D = s ? g.db : g.da; return CH[D[0]].y !== 'L' && CH[D[2]].y === 'L' ? 2 : 0 }), mr = m < 15 ? a.r : a.r === 0 || a.r === 2 ? spl[a.s] === a.r ? 0 : 2 : a.r; if (this.ob && (m > 13 ? mr !== 0 : a.r === 1 || a.r === 4)) { const P = PIT[this.ob], F = mir(a.sd, FNT), d = dst(F, P); return [P[0] + (F[0] - P[0]) / d * 8, P[1] + (F[1] - P[1]) / d * 8] }
     if (a.vis) { const v = this.ag.some(x => x.sd !== a.sd && !x.dead && dst(x.p, a.vis) < 7) ? null : a.vis; if (v) return v }
     if (m < 15) return cal(a.r === 0 ? 'top' : a.r === 2 ? 'mid' : 'bot', a.r === 4 ? .058 : a.r === 3 ? .05 : .042);
-    const lad = g.nd - m < 3 && !g.al ? 'bot' : 'top'; return cal(a.r > 2 ? 'mid' : a.r === 0 ? lad === 'bot' ? 'top' : 'bot' : lad === 'bot' ? 'bot' : 'top', a.r === 4 ? .06 : .05)
+    const lad = g.nd - m < 3 && !g.al ? 'bot' : 'top'; return cal(a.r > 2 ? 'mid' : mr === 0 ? lad === 'bot' ? 'top' : 'bot' : lad === 'bot' ? 'bot' : 'top', a.r === 4 ? .06 : .05)
   }
   // Sitio de cada uno en una pelea: los que aguantan delante, los tiradores detrás
   linea(a, q) {
-    const T = q.e.ty, c = CH[(a.s ? this.g.db : this.g.da)[a.r]], obj = T !== 'kill' && T !== 'move', at = obj && a.s === q.e.s, b = mir(a.sd, FNT), dx = b[0] - q.pos[0], dy = b[1] - q.pos[1], n = Math.hypot(dx, dy) || 1, fr = (obj ? at ? .6 : 6 : .4) + (c.t > 0 ? 1 : a.r === 3 || a.r === 2 ? 3 : 1.9), sp = (a.r - 2) * 1.15; return [q.pos[0] + dx / n * fr - dy / n * sp, q.pos[1] + dy / n * fr + dx / n * sp]
+    const T = q.e.ty, c = CH[(a.s ? this.g.db : this.g.da)[a.r]], obj = T !== 'kill' && T !== 'move', at = obj && a.s === q.e.s, b = mir(a.sd, FNT), dx = b[0] - q.pos[0], dy = b[1] - q.pos[1], n = Math.hypot(dx, dy) || 1, fr = (obj ? at ? .6 : 6 : .4) + (c.t > 0 ? 1 : c.ro[0] === 'A' ? -.6 : c.f.far > 2 ? 3.9 : a.r === 3 || a.r === 2 ? 3 : 1.9), sp = c.ro[0] === 'A' && !obj ? (a.r % 2 ? 4 : -4) : (a.r - 2) * 1.15; return [q.pos[0] + dx / n * fr - dy / n * sp, q.pos[1] + dy / n * fr + dx / n * sp]
   }
   // Vida: en calle se gasta poco a poco, en una pelea cae de golpe y en la base se cura
   life(a, dt) {

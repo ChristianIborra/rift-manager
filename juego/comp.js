@@ -8,7 +8,7 @@ const INN = () => ['', `${TN.FS} y ${TN.EM}`, `${TN.MSI} y ${TN.EM}`, `${TN.WO} 
 const TN = { FS: 'First Stand', MSI: 'MSI', WO: 'Worlds', EM: 'EMEA Masters' };
 function stepName(st = cur()) { return st.k === 'sp' ? `Split de ${SPN[st.s]}, sem. ${st.w + 1}` : st.k === 'in' ? INN()[st.s] : st.k === 'mk' ? `Mercado de ${SPN[st.s]}` : st.k === 'pro' ? 'Promoción de equipos invitados' : 'Pretemporada' }
 // Durante los splits y los torneos no se compra ni se vende
-const winOpen = () => ['mk', 'pro', 'off'].includes(cur().k);
+const winOpen = () => !!G.ini || ['mk', 'pro', 'off'].includes(cur().k);
 // Cuadros. S = cabeza de serie, W/L = ganador/perdedor del partido n; o = orden final
 const BR = {
   de8: { r: [['S1 S8', 'S4 S5', 'S2 S7', 'S3 S6'], ['W1 W2', 'W3 W4', 'L1 L2', 'L3 L4'], ['W7 L6', 'W8 L5'], ['W5 W6', 'W9 W10'], ['W12 L11'], ['W11 W13']], o: 'W14 L14 L13 L12 L9 L10 L7 L8', l: ['Cuartos (ganadores)', 'Semifinales y ronda 1 de perdedores', 'Ronda 2 de perdedores', 'Final de ganadores', 'Final de perdedores', 'Gran final'] },

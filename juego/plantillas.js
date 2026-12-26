@@ -11,7 +11,7 @@ const ROS = {
   "ZYB Esport": "Hiro,ISMA,Nisqy,Jezu,Riippp",
   "Eintracht Spandau": "Empyros,Lurox,PowerOfEvil,FUN k3y,?",
   "Joblife": "Vertigo,?,Czekolad,Comp,HungryPanda",
-  "T1 Esports Academy": "?,Painter,Solbon,?,?",
+  "T1 Esports Academy": "?,Painter,Solbon,Eclipse,Aether",
   "Bilibili Gaming Junior": "Liangchen,Luoyiyu,?,Chesterbb,?",
   "Maryville University": "Crimson,Yuuji,AoJune,Sushee,Obstinatus",
   "Fuego": "Jauny,Grell,Skyy,Snaker,Ichiwin,Dye",

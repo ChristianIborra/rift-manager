@@ -1,5 +1,21 @@
 # Cambios
 
+## 2.6.0
+
+- **Cinemáticas en 3D** (`juego/cine3d.js`, hecho desde `cine3d/` con three.js). Roadtrips: viaje, vuelo sobre la ciudad, calle, pabellón, presentación de los cinco jugadores y choque de escudos. Hay 39 ciudades con sus monumentos. Si repites ciudad sale una versión corta.
+- **Finales en 3D**, solo las que juega tu equipo: ciudad sede, estadio, camino de los dos equipos con sus resultados, quintetos frente a frente y trofeo. Los Worlds tienen ceremonia de apertura. Al ganar: nexo, celebración, el capitán levanta la copa y foto de campeones. Al perder, una escena corta. Las sedes las elige el juego.
+- Seis trofeos de diseño propio, según el torneo. Se puede cargar la foto de cada copa y de cada jugador, que solo se guardan en tu ordenador.
+- Aspecto de cada jugador editable en su ficha. Son muñecos, no retratos.
+- Ajustes: calidad alta, media, baja o las cinemáticas dibujadas de antes. Si el ordenador no puede con el 3D, salen las dibujadas.
+- **Vestuario**: capitán, shotcaller y química por parejas. Afecta como mucho en torno a un punto de nivel.
+- **Aprender campeones jugando**: en cada mapa, más cuanto menos se domina el campeón. También en los partidos simulados y en los rivales.
+- **Récords, 43 logros y salón de la fama** en Carrera.
+- **Carrera de mánager**: entrevistas de trabajo, contrato, renovación, paro tras un despido e historial por clubes.
+- **Bootcamp** en Corea o China antes de los torneos internacionales, con duración, enfoque y scrims.
+- **Relación con otros clubes** en Redes: felicitar, picarse, scrims y apuestas.
+- **Palmarés histórico real** de 18 competiciones. Lo que no se ha podido comprobar sale como «sin confirmar».
+- T1 Esports Academy, completa salvo el top (en partidas nuevas).
+
 ## 2.5.0
 
 - **Movimiento por el mapa**: cada jugada tiene participantes y lugar. Un suceso espera a que lleguen quienes participan. Quien pierde una pelea se retira, con poca vida se vuelve a base, los equipos se colocan antes de cada objetivo y las oleadas avanzan según las torres en pie. Medido en 150 partidas: bajas a distancia del 55 % a menos del 1 %; torres sin atacantes del 51 % al 0 %; Barón con menos de dos jugadores del 52 % al 0 %.

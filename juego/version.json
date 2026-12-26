@@ -1,13 +1,17 @@
 {
-  "version": "2.5.0",
+  "version": "2.6.0",
   "programa": 1,
   "novedades": [
-    "Partidas coherentes: los jugadores se mueven primero y la jugada pasa después. Nadie mata de lejos ni caen torres solas.",
-    "El oro sale de lo que se ve: súbditos, bajas, placas, torres y objetivos, ajustado con más de mil partidas profesionales.",
-    "Plantilla con tres pestañas: primer equipo, filial y juveniles. Sube y baja jugadores cuando quieras.",
-    "Más de 350 jugadores reales nuevos en academias y ligas regionales (en partidas nuevas).",
-    "Los escudos se ven siempre, aunque sean del mismo color que el fondo.",
-    "Música de tensión en champ select, que crece con cada elección.",
-    "Arrastrar una imagen del propio juego ya no abre el aviso de importar."
+    "Cinemáticas en 3D: 39 ciudades de roadtrip con sus monumentos, calles y pabellones, y vuestros cinco jugadores saliendo al escenario.",
+    "Finales en 3D cuando las juegas tú: la previa, la copa que levanta el capitán, la foto de campeones y también la derrota.",
+    "Cada jugador tiene aspecto propio. Cámbialo en su ficha y pon su foto para que salga en la pantalla gigante.",
+    "Vestuario: capitán, shotcaller y química entre jugadores, en Plantilla.",
+    "Jugar un campeón que no dominas también entrena. Al acabar cada mapa ves lo que han aprendido.",
+    "Carrera de mánager: entrevistas, contrato, ofertas de otros clubes y qué pasa si te despiden.",
+    "Bootcamp en Corea o China antes de los torneos internacionales.",
+    "Récords, 43 logros y salón de la fama, en Carrera.",
+    "Habla con las cuentas de otros clubes en Redes: felicita, pícate, propón scrims o apuestas.",
+    "Palmarés histórico real de 18 competiciones, en Competiciones, Historia.",
+    "Puedes poner la foto de cada copa. La calidad de las cinemáticas se cambia en Ajustes."
   ]
 }

@@ -1,5 +1,13 @@
 # Cambios
 
+## 2.9.0
+
+- **Ciudades reales** (`juego/mapas.js`, `cine3d/real.js`): calles, edificios, parques, agua y puentes de las 40 ciudades, con datos de OpenStreetMap. Si el mapa no trae la altura de un edificio, se estima. Donde faltan edificios se completan con otros inventados. Los monumentos siguen siendo modelos propios.
+- Cada monumento está en su sitio y orientado como en la realidad. La cámara evita que un edificio lo tape.
+- **Banderas** (`cine3d/banderas.js`): la del país junto al nombre de la ciudad y en las calles. Barcelona lleva la catalana.
+- Si el mapa no se puede cargar, sale la ciudad de antes.
+- `mapas.js` es una base de datos derivada de OpenStreetMap y se ofrece con licencia ODbL 1.0. Se genera con `herramientas/mapas.py`.
+
 ## 2.8.0
 
 - **Campeones** (`kits.js`): habilidades, roles y dificultad de los 173, según el parche 26.24. El efecto de cada habilidad es un resumen propio. Akshan, Rell, Seraphine y Vex no traían dificultad en los datos y llevan una estimada. De las habilidades salen sinergias, problemas contra el rival, momento fuerte y forma de luchar. Influyen en el draft sin decidirlo.

@@ -1,18 +1,10 @@
 {
-  "version": "2.8.0",
+  "version": "2.9.0",
   "programa": 1,
   "novedades": [
-    "Habilidades, roles oficiales y dificultad de los 173 campeones. De ahí salen las sinergias y los problemas contra el rival. Todo en la Guía de campeones, dentro de Entreno.",
-    "Cada campeón tiene su forma de luchar y su momento de la partida, y se nota en el mapa.",
-    "Repetición de cada partida, con las jugadas clave y el momento en que se decidió.",
-    "Charla de vestuario entre mapas: hablas con el equipo, cambias el plan o metes a un suplente.",
-    "Los rivales te estudian: si juegas siempre igual, van preparados.",
-    "Diseña la camiseta de cada temporada. Sale en las cinemáticas y se vende en la tienda.",
-    "Sala de trofeos en 3D con cada copa, la camiseta de ese año y la foto de campeones.",
-    "Situaciones: cuatro partidas con un reto y medallas. Están en Nueva partida.",
-    "Narrador con la voz de tu ordenador. Se quita en Ajustes o en el propio partido.",
-    "Compara dos jugadores lado a lado desde la ficha de cualquiera.",
-    "Deja el ratón sobre un dato subrayado y te dice qué es y cómo mejorarlo.",
-    "Copia de seguridad automática al empezar cada temporada. Se recupera desde la portada."
+    "Las 40 ciudades de las cinemáticas tienen su mapa real: calles, edificios, parques, ríos y costa. Los datos son de OpenStreetMap.",
+    "Los monumentos están colocados en su sitio, y se ven los puentes, el puerto o la playa de verdad.",
+    "La bandera del país sale junto al nombre de cada ciudad y ondea en las calles. En Barcelona, la catalana.",
+    "Sídney estrena su Ópera junto al puente de la bahía."
   ]
 }

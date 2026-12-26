@@ -44,6 +44,7 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/datos.js`, `idiomas.js`, `gestion.js`, `respuestas.js`, `tema.js` | Datos reales, idiomas de las personas, presupuestos, respuestas sugeridas y aspecto |
 | `juego/vestuario.js`, `carrera.js`, `palmares.js` | Vestuario, logros, carrera del mánager y palmarés histórico |
 | `juego/escena.js`, `cine3d.js` | Cinemáticas en 3D. `cine3d.js` se genera desde `cine3d/` con `npm run cine3d` |
+| `juego/mapas.js` | Mapas de las 40 ciudades. Datos © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), licencia [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Se genera con `herramientas/mapas.py` |
 | `juego/tecnico.js` | Cuerpo técnico, informes, parches y campeón de la semana |
 | `juego/charlas.js` | Agentes, cláusulas, buzón y entrevista previa |
 | `juego/evento.js` | Roadtrips |

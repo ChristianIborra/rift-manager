@@ -838,6 +838,8 @@ window.TEXTOS = [
 ["Partida larga","Partida llarga","Long game"],
 ["{} asusta a {} con la R de {} y {} remata","{} n'espanta {} amb la R de {} i {} remata","{} fears {} with {}'s R and {} finishes"],
 ["{} asusta a {} con {} y {} lo remata","{} espanta {} amb {} i {} el remata","{} fears {} with {} and {} finishes him"],
+["Los mapas de las ciudades usan datos de OpenStreetMap, © sus colaboradores, con licencia ODbL.","Els mapes de les ciutats fan servir dades d'OpenStreetMap, © els seus col·laboradors, amb llicència ODbL.","City maps use data from OpenStreetMap, © its contributors, under the ODbL licence."],
+["Mapa © OpenStreetMap","Mapa © OpenStreetMap","Map © OpenStreetMap"],
 ["Lo bien que juegan juntos los cinco titulares.","Com de bé juguen junts els cinc titulars.","How well your five starters play together."],
 ["Sube con cada serie del mismo cinco y con entrenos de macro o teamfight. Baja al cambiarlo.","Puja amb cada sèrie del mateix cinc i amb entrenaments de macro o teamfight. Baixa si el canvies.","Rises with every series the same five play and with macro or teamfight training. Drops when you change them."],
 ["El ánimo del jugador. Con la moral alta rinde y mejora más.","L'ànim del jugador. Amb la moral alta rendeix i millora més.","The player's mood. With high morale he performs and improves more."],

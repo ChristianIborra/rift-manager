@@ -32,6 +32,10 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | Carpeta | Contenido |
 |---|---|
 | `juego/data.js`, `champs.js` | Ligas, equipos, jugadores y campeones |
+| `juego/kits.js` | Habilidades, roles, dificultad y sinergias de los campeones |
+| `juego/serie.js` | Repetición, vestuario entre mapas, estudio del rival y narrador |
+| `juego/vitrina.js` | Camiseta, sala de trofeos, situaciones y comparar |
+| `juego/ayuda.js` | Ayuda al pasar el ratón y copias por temporada |
 | `juego/engine.js` | Estado de la partida, mercado y economía |
 | `juego/comp.js` | Calendario y formato de cada competición |
 | `juego/life.js` | Evolución, filiales, negociaciones, IA propia, prensa y redes |

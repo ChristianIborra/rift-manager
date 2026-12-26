@@ -56,7 +56,7 @@ const TRA = ['title', 'placeholder', 'aria-label'];
 function trNode(n) { const v = n.nodeValue; if (n._t === v || !v.trim()) return; const r = tr(v); n._e = v; if (r !== v) { n._t = r; n.nodeValue = r } else n._t = v }
 function trEl(e) { for (const a of TRA) { const v = e.getAttribute?.(a); if (!v || e['_t' + a] === v) continue; const r = tr(v); e['_e' + a] = v; e['_t' + a] = r; if (r !== v) e.setAttribute(a, r) } }
 function trAll(root) {
-  if (root.nodeType === 3) return trSkip(root.parentElement) || root.parentNode?.tagName === 'TEXTAREA' || trNode(root); if (root.nodeType !== 1 || trSkip(root)) return; const W = document.createTreeWalker(root, 5, { acceptNode: n => n.nodeType === 1 ? /^(SCRIPT|STYLE)$/.test(n.tagName) ? 2 : 1 : n.parentNode?.tagName === 'TEXTAREA' ? 2 : 1 }); let n = root; do { n.nodeType === 3 ? trNode(n) : trEl(n) } while (n = W.nextNode());
+  if (root.nodeType === 3) return trSkip(root.parentElement) || root.parentNode?.tagName === 'TEXTAREA' || trNode(root); if (root.nodeType !== 1 || trSkip(root)) return; const W = document.createTreeWalker(root, 5, { acceptNode: n => n.nodeType === 1 ? /^(SCRIPT|STYLE)$/.test(n.tagName) || n.hasAttribute('data-nt') ? 2 : 1 : n.parentNode?.tagName === 'TEXTAREA' ? 2 : 1 }); let n = root; do { n.nodeType === 3 ? trNode(n) : trEl(n) } while (n = W.nextNode());
 }
 const trSkip = e => !!e?.closest?.('script,style,[data-nt]');
 const TRO = new MutationObserver(L => { if (TR.l === 'es' || !TR.ok) return; for (const m of L) if (m.type === 'childList') m.addedNodes.forEach(trAll); else if (m.type === 'characterData') { if (m.target._t !== m.target.nodeValue) trAll(m.target) } else trEl(m.target) });

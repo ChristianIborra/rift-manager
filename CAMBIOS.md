@@ -1,5 +1,19 @@
 # Cambios
 
+## 2.8.0
+
+- **Campeones** (`kits.js`): habilidades, roles y dificultad de los 173, según el parche 26.24. El efecto de cada habilidad es un resumen propio. Akshan, Rell, Seraphine y Vex no traían dificultad en los datos y llevan una estimada. De las habilidades salen sinergias, problemas contra el rival, momento fuerte y forma de luchar. Influyen en el draft sin decidirlo.
+- **Repetición** (`serie.js`): jugadas clave sobre el mapa y el momento en que se decidió. También en los mapas simulados.
+- **Vestuario entre mapas**: charla, cambio de plan, jugar para alguien y suplentes.
+- **Rivales que te estudian**: recuerdan tus campeones y tu plan.
+- **Narrador** con las voces del ordenador, en los tres idiomas.
+- **Camiseta** por temporada (`vitrina.js`): diez diseños. Sale en las cinemáticas, da ingresos y se guarda.
+- **Sala de trofeos** en 3D (`cine3d/sala.js`), con versión sencilla si no hay 3D.
+- **Situaciones de inicio**: números rojos, a cuatro jornadas y últimos, equipo de juveniles y última oportunidad. Con medallas.
+- **Comparar jugadores**.
+- **Ayuda al pasar el ratón** y **copias por temporada** (`ayuda.js`). Se guardan las tres últimas de cada partida.
+- Arreglado: algunos escudos inventados salían sin forma. Los nombres propios marcados ya no se traducen.
+
 ## 2.7.0
 
 - **Castellano, catalán e inglés** (`textos.js`, `traducir.js`). Se elige en la portada o en Ajustes; la primera vez usa el del sistema. El juego guarda siempre en castellano, así que una partida se puede abrir en cualquiera de los tres. Entiende lo que escribes en los tres. Si falta un texto, sale en castellano.

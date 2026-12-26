@@ -1,18 +1,18 @@
 {
-  "version": "2.7.0",
+  "version": "2.8.0",
   "programa": 1,
   "novedades": [
-    "El juego está en castellano, catalán e inglés. Se cambia en la portada o en Ajustes, y puedes escribir en los tres.",
-    "Aspecto nuevo: columna fija con lo pendiente y el botón de avanzar, y tema claro u oscuro en Ajustes.",
-    "Empiezas la carrera con el mercado abierto. Los demás clubes solo fichan si les quitas a alguien. Hay cuenta atrás de la ventana.",
-    "Idiomas de jugadores y mánager: clases, intérpretes y mejores ofertas si hablas el idioma del país.",
-    "Dos presupuestos: general para mejoras y sueldos para jugadores y entrenador. Puedes mover dinero entre ellos.",
-    "Sube la imagen de tu escudo al crear equipo. Sale en todo el juego y en las cinemáticas.",
-    "Historia, año de fundación y leyendas de cada club. Los títulos de los jugadores reales llevan su club.",
-    "Edades y países reales de muchos más jugadores. Si la edad es estimada, lo pone.",
-    "Golden Road: gana los seis títulos del año y tendrás tu escena.",
-    "Lo que pide respuesta en el buzón hay que contestarlo antes de avanzar. Los patrocinios se pueden rechazar.",
-    "La animación de título o eliminación sale justo al acabar el partido. Las respuestas sugeridas ya no se repiten.",
-    "Nombres de los cuadros corregidos, instalaciones según cada club y botón para volver al menú principal."
+    "Habilidades, roles oficiales y dificultad de los 173 campeones. De ahí salen las sinergias y los problemas contra el rival. Todo en la Guía de campeones, dentro de Entreno.",
+    "Cada campeón tiene su forma de luchar y su momento de la partida, y se nota en el mapa.",
+    "Repetición de cada partida, con las jugadas clave y el momento en que se decidió.",
+    "Charla de vestuario entre mapas: hablas con el equipo, cambias el plan o metes a un suplente.",
+    "Los rivales te estudian: si juegas siempre igual, van preparados.",
+    "Diseña la camiseta de cada temporada. Sale en las cinemáticas y se vende en la tienda.",
+    "Sala de trofeos en 3D con cada copa, la camiseta de ese año y la foto de campeones.",
+    "Situaciones: cuatro partidas con un reto y medallas. Están en Nueva partida.",
+    "Narrador con la voz de tu ordenador. Se quita en Ajustes o en el propio partido.",
+    "Compara dos jugadores lado a lado desde la ficha de cualquiera.",
+    "Deja el ratón sobre un dato subrayado y te dice qué es y cómo mejorarlo.",
+    "Copia de seguridad automática al empezar cada temporada. Se recupera desde la portada."
   ]
 }

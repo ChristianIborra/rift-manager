@@ -36,6 +36,8 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/comp.js` | Calendario y formato de cada competición |
 | `juego/life.js` | Evolución, filiales, negociaciones, IA propia, prensa y redes |
 | `juego/match.js` | Draft, simulación y movimiento en el mapa |
+| `juego/textos.js`, `traducir.js` | Traducciones (castellano, catalán, inglés) y cómo se aplican |
+| `juego/datos.js`, `idiomas.js`, `gestion.js`, `respuestas.js`, `tema.js` | Datos reales, idiomas de las personas, presupuestos, respuestas sugeridas y aspecto |
 | `juego/vestuario.js`, `carrera.js`, `palmares.js` | Vestuario, logros, carrera del mánager y palmarés histórico |
 | `juego/escena.js`, `cine3d.js` | Cinemáticas en 3D. `cine3d.js` se genera desde `cine3d/` con `npm run cine3d` |
 | `juego/tecnico.js` | Cuerpo técnico, informes, parches y campeón de la semana |

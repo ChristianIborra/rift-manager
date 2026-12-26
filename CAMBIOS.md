@@ -1,5 +1,24 @@
 # Cambios
 
+## 2.7.0
+
+- **Castellano, catalán e inglés** (`textos.js`, `traducir.js`). Se elige en la portada o en Ajustes; la primera vez usa el del sistema. El juego guarda siempre en castellano, así que una partida se puede abrir en cualquiera de los tres. Entiende lo que escribes en los tres. Si falta un texto, sale en castellano.
+- **Aspecto nuevo** (`tema.js`): columna derecha fija con lo pendiente, noticias y el botón de avanzar. Tema oscuro y claro, con el color de cada club.
+- **Mercado inicial**: la carrera empieza con la ventana abierta. Los demás clubes solo fichan para cubrir a quien les quitas. Cuenta atrás en la cabecera.
+- **Idiomas de las personas** (`idiomas.js`): nivel de cada jugador y del mánager, clases, intérpretes, efecto en la sinergia y en las ofertas de otros países.
+- **Dos presupuestos** (`gestion.js`): general y sueldos. Personal, instalaciones y dinero inicial van según el tamaño de cada club.
+- **Escudo propio** con una imagen tuya, que da también los colores del equipo.
+- **Datos** (`datos.js`): historia, fundación y leyendas de unos 55 clubes, títulos de jugadores con el club, 129 edades reales y muchos más países. Las edades que no se han podido comprobar llevan «edad estimada».
+- **Golden Road** en Logros, con seguimiento del año y escena propia.
+- Buzón: lo que necesita respuesta impide avanzar. Botón de rechazar en patrocinios.
+- Las escenas de título, final perdida y eliminación salen al acabar la serie, antes del resumen.
+- Respuestas sugeridas más variadas, según la pregunta y el momento (`respuestas.js`).
+- Cuadros: nombres correctos en ganadores y perdedores.
+- Ciudades 3D sin solares vacíos.
+- Botón de menú principal. El botón de retroceder del ratón ya no deja la pantalla en gris.
+- El guardado ya no detiene la pantalla.
+- Arreglado: escribir «1.200.000» en una negociación se leía como 1,2.
+
 ## 2.6.0
 
 - **Cinemáticas en 3D** (`juego/cine3d.js`, hecho desde `cine3d/` con three.js). Roadtrips: viaje, vuelo sobre la ciudad, calle, pabellón, presentación de los cinco jugadores y choque de escudos. Hay 39 ciudades con sus monumentos. Si repites ciudad sale una versión corta.

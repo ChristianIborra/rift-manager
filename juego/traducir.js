@@ -18,8 +18,11 @@ function trIdx() {
 }
 const trPl = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w ]/g, '').replace(/\s+/g, ' ').trim();
 // Cifras y dinero a la inglesa
-const trNum = s => TR.l !== 'en' ? s : s.replace(/(−|-)?(\d[\d.]*(?:,\d+)?)\s(M€|mil €|€)/g, (m, n, v, u) => `${n || ''}€${v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',')}${u === 'M€' ? 'M' : u === '€' ? '' : 'k'}`).replace(/\b\d{1,3}(?:\.\d{3})+\b/g, m => m.replace(/\./g, ',')).replace(/(\d),(\d{1,2})(?!\d)/g, (m, a, b, i, q) => /,\d{3}$/.test(q.slice(0, i + 1)) ? m : `${a}.${b}`).replace(/(\d) %/g, '$1%').replace(/«/g, '“').replace(/»/g, '”');
-const trName = s => typeof used !== 'undefined' && used?.has?.(s.toLowerCase()) && !TR.ex.has(s) || typeof TI !== 'undefined' && TI?.some?.(t => t.n === s || t.t === s);
+const trOr = n => TR.l === 'ca' ? ['è', 'r', 'n', 'r', 't'][n] || 'è' : n % 100 > 3 && n % 100 < 21 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th';
+const trNum = z => { const s = z.replace(/(\d+)\.º/g, (m, n) => n + trOr(+n)); return TR.l !== 'en' ? s : trEn(s) };
+const trEn = s => s.replace(/(\d) a (\d)/g, '$1 to $2').replace(/(−|-)?(\d[\d.]*(?:,\d+)?)\s(M€|mil €|€)/g, (m, n, v, u) => `${n || ''}€${v.replace(/\./g, '\u0001').replace(',', '.').replace(/\u0001/g, ',')}${u === 'M€' ? 'M' : u === '€' ? '' : 'k'}`).replace(/\b\d{1,3}(?:\.\d{3})+\b/g, m => m.replace(/\./g, ',')).replace(/(\d),(\d{1,2})(?!\d)/g, (m, a, b, i, q) => /,\d{3}$/.test(q.slice(0, i + 1)) ? m : `${a}.${b}`).replace(/(\d) %/g, '$1%').replace(/«/g, '“').replace(/»/g, '”');
+const TRQ = new Set(LEAGUES.flatMap(l => l.teams.map(t => t.split('|')[0])));
+const trName = s => TRQ.has(s) || typeof used !== 'undefined' && used?.has?.(s.toLowerCase()) && !TR.ex.has(s) || !!G?.T?.some(t => t.n === s || t.t === s && s.length > 2);
 function trTry(s, d) {
   if (TR.ex.has(s)) return TR.ex.get(s); const lo = TR.lo.get(s.toLowerCase()); if (lo != null) return s === s.toUpperCase() && s.length > 1 ? lo.toUpperCase() : s[0] === s[0].toLowerCase() ? lo[0].toLowerCase() + lo.slice(1) : lo[0].toUpperCase() + lo.slice(1);
   const pu = s.match(/^(.*[^.!?])([.!?])$/s); if (pu && TR.ex.has(pu[1])) return TR.ex.get(pu[1]) + pu[2];
@@ -37,7 +40,7 @@ function trTry(s, d) {
 }
 function trS(s, d = 0) { let r = TR.m.get(s); if (r === undefined) { if (d > 7) return s; r = trS0(s, d); if (TR.m.size > 24000) TR.m.clear(); TR.m.set(s, r) } return r }
 function trS0(s, d) { // frase, y si no, por partes
-  const a = s.match(/^\s*/)[0], b = s.slice(a.length).match(/\s*$/)[0], q = s.slice(a.length, s.length - b.length).replace(/\s+/g, ' '); if (!q || !/\p{L}{2}/u.test(q) || trName(q)) return s; { const m = q.match(/^(\d+′|\+\d+|[•→↑↓✓·]) (.+)$/s); if (m) return a + m[1] + ' ' + trS(m[2], d) + b; const n = q.match(/^(.+) \((\d+)\)$/s); if (n) return `${a}${trS(n[1], d)} (${n[2]})${b}` } const r = trTry(q, d); let best = r, bs = r == null ? 1e9 : trSc(r); if (!bs) return a + r + b; const ok = x => { const c = trSc(x); if (c < bs) bs = c, best = x };
+  const a = s.match(/^\s*/)[0], b = s.slice(a.length).match(/\s*$/)[0], q = s.slice(a.length, s.length - b.length).replace(/\s+/g, ' '); if (q.length < 4 && TR.ex.has(q)) return a + TR.ex.get(q) + b; if (!q || !/\p{L}{2}/u.test(q) || trName(q)) return s; { const m = q.match(/^(\d+′|\+\d+|[•→↑↓✓·]) (.+)$/s); if (m) return a + m[1] + ' ' + trS(m[2], d) + b; const n = q.match(/^(.+) \((\d+)\)$/s); if (n) return `${a}${trS(n[1], d)} (${n[2]})${b}` } if (d < 2 && q === q.toUpperCase() && /\p{Lu}{4}/u.test(q) && !TR.ex.has(q)) { const l = q[0] + q.slice(1).toLowerCase(), t = trS(l, d + 1); return t === l ? s : a + t.toUpperCase() + b } const r = trTry(q, d); let best = r, bs = r == null ? 1e9 : trSc(r); if (!bs) return a + r + b; const ok = x => { const c = trSc(x); if (c < bs) bs = c, best = x };
   for (const re of [/( → )/, /(?<=[.!?…»])(\s+)(?=\S)/, /(?<=:)(\s+)(?=\S)/, /(; )/, /(, | · |: | y )/]) { const P = q.split(re); if (P.length > 1 && re.source.startsWith('(?<=[')) { // frases seguidas que se tradujeron juntas
       const o = []; let hit = 0; for (let i = 0; i < P.length;) { let j = Math.min(P.length, i + 7), t = null; for (; j > i; j -= 2) { if (i === 0 && j === P.length && j > 1) continue; t = trTry(P.slice(i, j).join(''), d + 1); if (t != null) break } if (t != null) { hit = 1; o.push(t) } else { j = i + 1; const u = trS(P[i], d + 1); if (u !== P[i]) hit = 1; o.push(u) } if (j < P.length) o.push(P[j]); i = j + 1 }
       if (hit) ok(o.join('')); if (!bs) break; continue;
@@ -53,9 +56,9 @@ const TRA = ['title', 'placeholder', 'aria-label'];
 function trNode(n) { const v = n.nodeValue; if (n._t === v || !v.trim()) return; const r = tr(v); n._e = v; if (r !== v) { n._t = r; n.nodeValue = r } else n._t = v }
 function trEl(e) { for (const a of TRA) { const v = e.getAttribute?.(a); if (!v || e['_t' + a] === v) continue; const r = tr(v); e['_e' + a] = v; e['_t' + a] = r; if (r !== v) e.setAttribute(a, r) } }
 function trAll(root) {
-  if (root.nodeType === 3) return trSkip(root.parentElement) || trNode(root); if (root.nodeType !== 1 || trSkip(root)) return; const W = document.createTreeWalker(root, 5, { acceptNode: n => n.nodeType === 1 && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.tagName) ? 2 : 1 }); let n = root; do { n.nodeType === 3 ? trNode(n) : trEl(n) } while (n = W.nextNode());
+  if (root.nodeType === 3) return trSkip(root.parentElement) || root.parentNode?.tagName === 'TEXTAREA' || trNode(root); if (root.nodeType !== 1 || trSkip(root)) return; const W = document.createTreeWalker(root, 5, { acceptNode: n => n.nodeType === 1 ? /^(SCRIPT|STYLE)$/.test(n.tagName) ? 2 : 1 : n.parentNode?.tagName === 'TEXTAREA' ? 2 : 1 }); let n = root; do { n.nodeType === 3 ? trNode(n) : trEl(n) } while (n = W.nextNode());
 }
-const trSkip = e => !!e?.closest?.('script,style,textarea,[data-nt]');
+const trSkip = e => !!e?.closest?.('script,style,[data-nt]');
 const TRO = new MutationObserver(L => { if (TR.l === 'es' || !TR.ok) return; for (const m of L) if (m.type === 'childList') m.addedNodes.forEach(trAll); else if (m.type === 'characterData') { if (m.target._t !== m.target.nodeValue) trAll(m.target) } else trEl(m.target) });
 function trBack(root) { const W = document.createTreeWalker(root, 5); let n = root; do { if (n.nodeType === 3) { if (n._e != null && n.nodeValue === n._t) n.nodeValue = n._e; n._e = n._t = undefined } else for (const a of TRA) if (n['_e' + a] != null) { n.setAttribute(a, n['_e' + a]); n['_e' + a] = n['_t' + a] = undefined } } while (n = W.nextNode()) }
 { const P = CanvasRenderingContext2D.prototype; for (const k of ['fillText', 'strokeText', 'measureText']) { const f = P[k]; P[k] = function (s, ...r) { return f.call(this, TR.l === 'es' || !TR.ok ? s : tr(String(s)), ...r) } } }

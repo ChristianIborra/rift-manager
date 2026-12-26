@@ -1,17 +1,18 @@
 {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "programa": 1,
   "novedades": [
-    "Cinemáticas en 3D: 39 ciudades de roadtrip con sus monumentos, calles y pabellones, y vuestros cinco jugadores saliendo al escenario.",
-    "Finales en 3D cuando las juegas tú: la previa, la copa que levanta el capitán, la foto de campeones y también la derrota.",
-    "Cada jugador tiene aspecto propio. Cámbialo en su ficha y pon su foto para que salga en la pantalla gigante.",
-    "Vestuario: capitán, shotcaller y química entre jugadores, en Plantilla.",
-    "Jugar un campeón que no dominas también entrena. Al acabar cada mapa ves lo que han aprendido.",
-    "Carrera de mánager: entrevistas, contrato, ofertas de otros clubes y qué pasa si te despiden.",
-    "Bootcamp en Corea o China antes de los torneos internacionales.",
-    "Récords, 43 logros y salón de la fama, en Carrera.",
-    "Habla con las cuentas de otros clubes en Redes: felicita, pícate, propón scrims o apuestas.",
-    "Palmarés histórico real de 18 competiciones, en Competiciones, Historia.",
-    "Puedes poner la foto de cada copa. La calidad de las cinemáticas se cambia en Ajustes."
+    "El juego está en castellano, catalán e inglés. Se cambia en la portada o en Ajustes, y puedes escribir en los tres.",
+    "Aspecto nuevo: columna fija con lo pendiente y el botón de avanzar, y tema claro u oscuro en Ajustes.",
+    "Empiezas la carrera con el mercado abierto. Los demás clubes solo fichan si les quitas a alguien. Hay cuenta atrás de la ventana.",
+    "Idiomas de jugadores y mánager: clases, intérpretes y mejores ofertas si hablas el idioma del país.",
+    "Dos presupuestos: general para mejoras y sueldos para jugadores y entrenador. Puedes mover dinero entre ellos.",
+    "Sube la imagen de tu escudo al crear equipo. Sale en todo el juego y en las cinemáticas.",
+    "Historia, año de fundación y leyendas de cada club. Los títulos de los jugadores reales llevan su club.",
+    "Edades y países reales de muchos más jugadores. Si la edad es estimada, lo pone.",
+    "Golden Road: gana los seis títulos del año y tendrás tu escena.",
+    "Lo que pide respuesta en el buzón hay que contestarlo antes de avanzar. Los patrocinios se pueden rechazar.",
+    "La animación de título o eliminación sale justo al acabar el partido. Las respuestas sugeridas ya no se repiten.",
+    "Nombres de los cuadros corregidos, instalaciones según cada club y botón para volver al menú principal."
   ]
 }

@@ -1,5 +1,5 @@
 // Sonido generado por el propio juego: música por momentos, efectos y grada
-const SET = { vol: 70, mus: 45, sfx: 70, amb: 50, full: 0, cine: 2, q3: 2, size: 'auto', scale: 100, anim: 1, speed: 2, th: 'osc', clock: 1, auto: 1, notif: 1, big: 0, cb: 0, ai: 'propia', aiMax: 20 };
+const SET = { vol: 70, mus: 45, sfx: 70, amb: 50, full: 0, cine: 2, q3: 2, size: 'auto', scale: 100, anim: 1, speed: 2, th: 'osc', lang: '', clock: 1, auto: 1, notif: 1, big: 0, cb: 0, ai: 'propia', aiMax: 20 };
 try { Object.assign(SET, JSON.parse(localStorage.getItem('riftmgr-set') || '{}')) } catch { }
 const saveSet = () => { try { localStorage.setItem('riftmgr-set', JSON.stringify(SET)) } catch { } };
 // Temas: compases en semicorcheas. ch: acordes en notas MIDI, mel: escala para la melodía, b: pasos del bajo, k: bombo, h: platos

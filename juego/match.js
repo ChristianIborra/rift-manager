@@ -13,32 +13,76 @@ const DRK = ['infernal', 'de montaña', 'de océano', 'de nubes', 'hextech', 'qu
 const draftEff = (d, rp = 0) => 2.7 * Math.tanh((d * .8 + rp) / 2.7);
 function mkGame(A, B, da, db, sa, sb, sA, sB, side) {
   const va = draftVal(A, da, db, sa), vb = draftVal(B, db, da, sb), rp = BEATS[sa] === sb ? 1.4 : BEATS[sb] === sa ? -1.4 : 0, pl = () => [0, 1, 2, 3, 4].map(() => ({ k: 0, d: 0, a: 0, cs: 0, g: 500, lv: 1, dead: 0, dmg: 0 }));
-  return { m: 0, g: 0, side, D: sA - sB + draftEff(va - vb, rp) + difK(), va: r1(va), vb: r1(vb), rp, sa, sb, A, B, da, db, k: [0, 0], tw: [0, 0], dr: [0, 0], dk: [[], []], ba: [0, 0], hr: [0, 0], vg: [0, 0], pl: [pl(), pl()], lt: [[0, 0, 0], [0, 0, 0]], h: [0], ev: [], end: 0, w: 0, bo: 0, nd: 5, nb: 22 };
+  return { m: 0, g: 0, side, D: sA - sB + draftEff(va - vb, rp) + difK(), va: r1(va), vb: r1(vb), rp, sa, sb, A, B, da, db, k: [0, 0], tw: [0, 0], dr: [0, 0], dk: [[], []], ba: [0, 0], hr: [0, 0], vg: [0, 0], pl: [pl(), pl()], lt: [[0, 0, 0], [0, 0, 0]], pq: [[0, 0, 0], [0, 0, 0]], h: [0], ev: [], end: 0, w: 0, bo: 0, nd: 6, nb: 22 };
 }
-const CSR = [8, 6.2, 8.6, 9.2, 1.1], GSH = [.21, .19, .23, .26, .11];
+// Cada minuto decide qué pasa y quién participa. El oro sale solo de lo que se ve: súbditos, bajas, placas, torres y objetivos
+const CSR = [[9.8, 9], [8.5, 7], [10.4, 9.4], [10.2, 10.8], [1.5, .8]], LNR = { top: 0, mid: 2, bot: 3 }, LNS = ['top', 'mid', 'bot'], DTH = lv => .16 + lv * .042;
+const FO = { top: [0, 1], mid: [2, 1, 4], bot: [3, 4, 1], jg: [1, 2] }, sig = x => 1 / (1 + Math.exp(-x));
+const vivos = (g, s, f = .5) => [0, 1, 2, 3, 4].filter(r => !(g.pl[s][r].dead > g.m - 1 + f)), oro = (g, e, s, r, x) => { g.pl[s][r].g += x; (e.gd = e.gd || []).push([s, r, x]) }, oroT = (g, e, s, x) => { for (let r = 0; r < 5; r++) oro(g, e, s, r, x / 5) };
+const pesa = (L, w) => { let q = rnd() * sum(L.map(w)); for (const r of L) if ((q -= w(r)) < 0) return r; return L.at(-1) };
+// Reparte las bajas de una jugada entre los que están allí. pt: participantes de cada equipo
+function baja(g, s, n, at, f, pt, all) {
+  const P = g.pl[s], Q = g.pl[1 - s], L = s ? g.B : g.A, vs = [], kl = [], e = { m: g.m, s, ty: 'kill', kl, as: [], at, f, pt, all }; let V = pt[1 - s].filter(r => !(Q[r].dead > g.m - 1 + f)); const K = pt[s].filter(r => !(P[r].dead > g.m - 1 + f)); if (!K.length) return null;
+  while (vs.length < n && V.length) { const v = pesa(V, r => [1.35, .72, 1, 1.15, 1.35][r]); vs.push(v); V = V.filter(r => r !== v) }
+  for (const v of vs) {
+    const r = pesa(K, r => [2.3, 1.5, 2.45, 3.5, .45][r] * (1 + (ov(L[r]) - 70) / 60)), fb = !(g.k[0] + g.k[1]), rich = clamp((Q[v].g - P[r].g) * .16, 0, 400); P[r].k++; Q[v].d++; g.k[s]++; kl.push([r, v]); oro(g, e, s, r, (fb ? 400 : 300) + rich); P[r].dmg += ri(600, 1800);
+    const as = K.filter(q => q !== r && rnd() < (q === 4 ? .92 : q === 1 ? .8 : .66)); as.forEach(q => { P[q].a++; e.as.push(q); oro(g, e, s, q, 150 / as.length) }); Q[v].dead = g.m - 1 + f + DTH(Q[v].lv)
+  } return kl.length ? e : null
+}
+const pon = (g, out, e) => { out.push(e); g.ev.push(e); return e };
+function torre(g, out, q, t, f, l) { // la siguiente torre en pie de una calle
+  const E = g.lt[1 - q], op = [0, 1, 2].filter(i => E[i] < 3); if (!op.length) return null; let o = l != null && E[l] < 3 ? l : op.sort((a, b) => (E[a] - E[b]) + (rnd() - .5) * 1.7 - (g.ls[LNR[LNS[a]]] - g.ls[LNR[LNS[b]]]) * (q ? -.3 : .3))[0]; E[o]++; g.tw[q]++;
+  const at = LNS[o], v = vivos(g, q, f), due = LNR[at], pr = v.includes(due) ? due : v[0], e = pon(g, out, { m: g.m, s: q, t: `${t} en ${at}`, ty: 'tower', ln: o, ti: E[o], at, f }); e.pt = [[], []]; e.pt[q] = v.filter(r => r === pr || (g.m < 14 ? FO[at].includes(r) && rnd() < .6 : rnd() < .75)); oroT(g, e, q, 420); for (const r of e.pt[q]) oro(g, e, q, r, 220 / e.pt[q].length); return e
+}
 function tick(g) {
-  g.m++; const m = g.m, ph = m < 15 ? 0 : m < 28 ? 1 : 2, d = g.D + PH[g.sa][ph] * .7 - PH[g.sb][ph] * .7 + g.bo, V = m < 5 ? .35 : m < 14 ? .75 : 1.25; const g0 = g.g; let x = d * 13.5 * V + nrm() * 900 * V; g.g += x;
-  const s = x > 0 ? 0 : 1, ax = Math.abs(x), L = s ? g.B : g.A, O = s ? g.A : g.B, CD = s ? g.db : g.da, P = g.pl[s], Q = g.pl[1 - s], out = [], ev = (t, o) => { const e = { m, s, t, ...o }; out.push(e); g.ev.push(e); return e };
-  const lane = r => r === 0 ? 'top' : r === 2 ? 'mid' : r === 1 ? pick(['jg', 'top', 'mid', 'bot']) : 'bot', wr = i => { const w = [2.2, 2.2, 3, 3.4, .9].map((b, r) => b * (1 + (ov(L[r]) - 70) / 60)); let q = rnd() * sum(w); for (let r = 0; r < 5; r++) if ((q -= w[r]) < 0) return r; return 2 };
-  if (ax > 460 && m > 1) {
-    const n = clamp(Math.floor(ax / 620) + (rnd() < .5 ? 1 : 0), 1, 5), vs = shuf([0, 1, 2, 3, 4]).slice(0, n), kl = [], fight = n > 2 || m > 16 && rnd() < .5, r0 = wr(), at = fight ? (m > 14 ? pick(['mid', 'drake', 'baron', 'river']) : pick(['mid', 'bot', 'river'])) : lane(r0);
-    vs.forEach((v, i) => { const r = i ? wr() : r0; P[r].k++; Q[v].d++; g.k[s]++; kl.push([r, v]); P[r].g += 300; P[r].dmg += ri(600, 1800); const as = shuf([0, 1, 2, 3, 4].filter(q => q !== r)).slice(0, fight ? ri(2, 4) : ri(0, 2)); as.forEach(q => { P[q].a++; P[q].g += 60 }); Q[v].dead = m + .35 + Q[v].lv * .045 }); const [r, v] = kl[0], c = CH[CD[r]].n, fb = g.k[0] + g.k[1] === n;
-    ev(fb ? `¡Primera sangre! ${L[r].n} caza a ${O[v].n}` : n === 1 ? pick([`${L[r].n} caza a ${O[v].n} con ${c}`, `${L[r].n} gana el duelo a ${O[v].n}`, `Emboscada perfecta: cae ${O[v].n}`]) : n < 4 ? `Pelea ganada, ${n} bajas. ${L[r].n} brilla con ${c}` : n === 4 ? `Cuatro muertos. ${L[r].n} arrasa con ${c}` : `¡Ace! ${L[r].n} limpia la grieta con ${c}`, { ty: 'kill', kl, at, big: n > 2 || fb ? 1 : 0, f: .5 + rnd() * .15, all: fight })
+  g.m++; const m = g.m, ph = m < 15 ? 0 : m < 28 ? 1 : 2, d = g.D + PH[g.sa][ph] * .7 - PH[g.sb][ph] * .7 + g.bo, out = [], sc = g.k[0] + g.k[1]; g.ls ||= [0, 0, 0, 0, 0]; g.mo = (g.mo || 0) * .82 + nrm() * .3;
+  for (const s of [0, 1]) g.pl[s].forEach(p => { p.b0 = p.g; p.c0 = p.cs });
+  // Fuerza del momento: nivel, dinámica, oro y mejoras. Con mucha ventaja cada vez pesa menos
+  const bf = g.bf && g.bf.t >= m ? (g.bf.q ? -1 : 1) : 0, fz = d * .056 + g.mo + .62 * Math.tanh(g.g / 9000) + bf * .4, up = f => vivos(g, 0, f).length - vivos(g, 1, f).length;
+  // Súbditos y oro pasivo
+  g.ls.forEach((v, r) => g.ls[r] = clamp(v * .95 + (ov(g.A[r]) - ov(g.B[r])) * .008 + d * .005 + nrm() * .14, -1.6, 1.6));
+  for (const s of [0, 1]) g.pl[s].forEach((p, r) => { const aus = clamp((p.dead || 0) - (m - 1), 0, 1), cs = m < 2 ? 0 : CSR[r][m > 15 ? 1 : 0] * (.86 + rnd() * .28) * (1 + (s ? -1 : 1) * g.ls[r] * .1) * (1 - aus) * (m === 2 ? .7 : 1); p.cs += cs; p.g += (m > 1 ? 122 : 20) + cs * (r === 1 ? 23.5 : 21.5) + (r === 4 && m > 2 ? 58 : 0) });
+  const gana = x => rnd() < sig(x) ? 0 : 1, NMm = NM(), xq = g.xq || []; g.xq = null; for (const e of xq) { e.m = m; out.push(e); if (e.ty !== 'move') g.ev.push(e) }
+  // ¿Hay objetivo este minuto?
+  const O = g.nd === m && !g.al ? 'dr' : g.nb === m ? 'ba' : m === 15 ? 'hr' : m === 7 ? 'vg' : null, OA = O === 'dr' ? 'drake' : 'baron';
+  let gan = null, dif = 0; const yaK = xq.find(e => e.ty === 'kill'); if (yaK) { gan = yaK.s; dif = yaK.kl.length }
+  // Peleas
+  if (!yaK && m > 1 && rnd() < (m < 4 ? .2 : m < 9 ? .45 : m < 15 ? .52 : m < 24 ? .42 : .47) + (O && m > 12 ? .28 : 0)) {
+    const a0 = vivos(g, 0, .56), a1 = vivos(g, 1, .56);
+    if (a0.length && a1.length) {
+      const gran = m > 13 && rnd() < (O ? .85 : .42) && a0.length > 2 && a1.length > 2, s = gana(fz + (a0.length - a1.length) * .5), at = gran ? O ? OA : pick(['mid', 'mid', 'river', 'river2', 'jg']) : O && m > 5 ? OA : pick(m < 15 ? ['top', 'mid', 'bot', 'bot', 'jg'] : ['top', 'mid', 'bot', 'jg', 'river']);
+      let pt; if (gran) pt = [a0, a1].map(A => A.filter(r => r !== 0 || rnd() < .75)); else { const Z = FO[at] || (at === 'drake' ? [1, 3, 4, 2] : at === 'baron' ? [1, 0, 2, 4] : [1, 2, 4]); pt = [a0, a1].map((A, t) => { const q = A.filter(r => Z.includes(r)); return t === s ? q : q.slice(0, 2 + (rnd() < .5 ? 1 : 0)) }); for (const t of [0, 1]) if (!pt[t].length) pt[t] = [pick(t ? a1 : a0)] }
+      const mx = pt[1 - s].length, n = Math.min(mx, gran ? 1 + ri(0, 2) + (rnd() < .5 ? 1 : 0) + (rnd() < .2 ? 1 : 0) : 1 + (rnd() < (m < 14 ? .16 : .3) ? 1 : 0)), perd = Math.min(pt[s].length - 1, gran ? rnd() < .62 ? ri(1, Math.min(2, n)) : 0 : rnd() < .17 ? 1 : 0), f = O ? .5 : .52 + rnd() * .08;
+      const e = baja(g, s, n, at, f, pt, gran), c = perd > 0 && baja(g, 1 - s, perd, at, f + .035, pt, gran);
+      if (e) { const k = e.kl.length, [r, v] = e.kl[0], L = s ? g.B : g.A, V = s ? g.A : g.B, ch = CH[(s ? g.db : g.da)[r]].n; e.big = k > 2 || !sc ? 1 : 0; e.t = !sc ? `¡Primera sangre! ${L[r].n} caza a ${V[v].n}` : k === 1 ? pick([`${L[r].n} caza a ${V[v].n} con ${ch}`, at === 'jg' || at === 'river' ? `${L[r].n} pilla solo a ${V[v].n}` : `${L[r].n} gana el duelo a ${V[v].n}`, `Emboscada: cae ${V[v].n}`]) : k < 4 ? `Pelea ganada, ${k} bajas. ${L[r].n} brilla con ${ch}` : k === 4 ? `Cuatro muertos. ${L[r].n} arrasa con ${ch}` : `¡Ace! ${L[r].n} limpia la grieta con ${ch}`; pon(g, out, e); gan = s; dif = k - (c ? c.kl.length : 0) }
+      if (c) { const [r, v] = c.kl[0]; c.t = c.kl.length > 1 ? `Se llevan ${c.kl.length} por delante antes de caer` : `${(s ? g.A : g.B)[r].n} se lleva a ${(s ? g.B : g.A)[v].n}`; pon(g, out, c) } if (dif <= 0) gan = null
+    }
   }
-  const adv = 1 / (1 + Math.exp(-(g.g / 2600 + d * .06))), ob = (k, gold, fn, o) => { let q = rnd() < adv ? 0 : 1; if (g.fo?.k === k) { if (rnd() < .92) q = g.fo.q; g.fo = null } g[k][q]++; g.g += (q ? -1 : 1) * gold; g.pl[q].forEach(p => p.g += gold / 10); const e = { m, s: q, t: fn(q), big: 1, ...o }; out.push(e); g.ev.push(e); return q };
-  if (m === 6) ob('vg', 120, () => NM().l, { ty: 'grub', at: 'baron', f: .8 }); if (m === 15) ob('hr', 250, () => `${NM().h} en su poder`, { ty: 'herald', at: 'baron', f: .8 });
-  if (m === g.nd && !g.al) { const t = g.dk[0].length + g.dk[1].length > 1 ? (g.soul ??= ri(0, 5)) : ri(0, 5), q = ob('dr', 180, q => `${g.dr[q]}.º dragón, ${DRK[t]}${g.dr[q] === 4 ? ': ¡Alma!' : ''}`, { ty: 'drake', at: 'drake', f: .82 }); g.dk[q].push(t); if (g.dr[q] === 4) { g.al = 1; g.bo += q ? -2.5 : 2.5 } g.nd = m + 5 }
-  if (m === g.nb) { ob('ba', 1300, () => NM().b, { ty: 'baron', at: 'baron', f: .85 }); g.nb = m + 7 }
-  const tower = (q, t, f) => { const l = [0, 1, 2].filter(i => g.lt[1 - q][i] < 3), o = l.sort((a, b) => g.lt[1 - q][a] - g.lt[1 - q][b] + (rnd() - .5) * 1.6)[0]; if (o === undefined) return; g.lt[1 - q][o]++; g.tw[q]++; g.pl[q].forEach(p => p.g += 90); const e = { m, s: q, t: `${t} en ${['top', 'mid', 'bot'][o]}`, ty: 'tower', ln: o, ti: g.lt[1 - q][o], at: ['top', 'mid', 'bot'][o], f }; out.push(e); g.ev.push(e) };
-  const tg = Math.min(9, Math.floor(Math.max(0, Math.abs(g.g) - 900) / 1100 + Math.max(0, m - 13) / 6)), ld = g.g > 0 ? 0 : 1; if (m > 10 && g.tw[ld] < tg && rnd() < .7) tower(ld, 'Torre', .75); if (m > 14 && rnd() < .1 && g.tw[1 - ld] < 6) tower(1 - ld, 'Torre robada', .7);
-  if (g.xt != null) { tower(g.xt, 'Torre', .7); g.xt = null } if (g.xq) { for (const e of g.xq) { e.m = m; out.push(e); if (e.ty !== 'move') g.ev.push(e) } g.xq = null }
-  const sw = g.g - g0; for (const q of [0, 1]) g.pl[q].forEach((p, r) => { const cs = CSR[r] * (.8 + rnd() * .4) * (m < 2 ? .4 : 1) * (p.dead > m ? .5 : 1); p.cs += cs; p.g = Math.max(500, p.g + 95 + cs * 20 + (r === 4 ? 70 : r === 1 ? 60 : 0) + (q ? -1 : 1) * sw * .42 * GSH[r]); p.lv = Math.min(18, Math.max(p.lv, Math.floor(1 + Math.pow(m, .84) * [.98, .92, 1, .84, .72][r]))); p.dmg += p.g * .035 * [1, .8, 1.3, 1.35, .45][r] });
-  g.h.push(Math.round(g.g)); const e = Math.abs(g.g) / 1000; if (m >= 21 && (rnd() < clamp((e - 4) * .075 + (m - 26) * .02, 0, .8) || m >= 46)) { g.end = 1; g.w = g.g > 0 ? 0 : 1; g.tw[g.w] = Math.max(g.tw[g.w], 8); const q = { m, s: g.w, t: 'Cae el Nexo', ty: 'nexus', at: 'nexus', big: 1, f: .9 }; out.push(q); g.ev.push(q) }
-  g.last = out; return out;
+  // Objetivos: solo si queda gente viva para hacerlos
+  const obj = (k, fn, o, nec, val) => { const f = o.f, w = [vivos(g, 0, f), vivos(g, 1, f)]; let q = gana(fz * 1.1 + (w[0].length - w[1].length) * .55 + (gan == null ? 0 : gan ? -.9 : .9)); if (g.fo?.k === k) { if (rnd() < .92) q = g.fo.q; g.fo = null } if (w[q].length < nec) q = 1 - q; if (w[q].length < nec) return null; const e = pon(g, out, { m, s: q, big: 1, ...o }); val(q, e); e.t = fn(q); e.pt = [[], []]; const Z = k === 'dr' ? [1, 4, 3, 2, 0] : k === 'ba' ? [1, 4, 3, 2, 0] : [1, 0, 2, 4, 3]; e.pt[q] = Z.filter(r => w[q].includes(r)).slice(0, k === 'ba' ? 5 : k === 'dr' ? m > 18 ? 4 : 3 : 3); return e };
+  if (O === 'vg') obj('vg', () => NMm.l, { ty: 'grub', at: 'baron', f: .8 }, 1, (q, e) => { const n = rnd() < .62 ? 3 : 2; g.vg[q] += n; g.vg[1 - q] += 3 - n; oroT(g, e, q, 60); g.ls.forEach((v, r) => g.ls[r] = v + (q ? -.15 : .15)) });
+  if (O === 'hr') { const e = obj('hr', () => `${NMm.h} en su poder`, { ty: 'herald', at: 'baron', f: .8 }, 2, (q, e) => { g.hr[q]++; oroT(g, e, q, 150) }); if (e) g.hp = { q: e.s, t: m + 1 } }
+  if (O === 'dr') { const t = g.dk[0].length + g.dk[1].length > 1 ? (g.soul ??= ri(0, 5)) : ri(0, 5), e = obj('dr', q => `${g.dr[q]}.º dragón, ${DRK[t]}${g.dr[q] === 4 ? ': ¡Alma!' : ''}`, { ty: 'drake', at: 'drake', f: .82 }, 2, (q, e) => { g.dr[q]++; oroT(g, e, q, 150) }); if (e) { const q = e.s; g.dk[q].push(t); g.bo += q ? -.3 : .3; if (g.dr[q] === 4) { g.al = 1; g.bo += q ? -2.5 : 2.5 } g.nd = m + 5 } else g.nd = m + 1 }
+  if (O === 'ba') { const e = obj('ba', () => NMm.b, { ty: 'baron', at: 'baron', f: .85 }, 3, (q, e) => { g.ba[q]++; oroT(g, e, q, 1500) }); if (e) { g.bf = { q: e.s, t: m + 4 }; g.nb = m + 7 } else g.nb = m + 1 }
+  // Placas (hasta el 14) y torres: caen cuando hay con quién tirarlas
+  if (m > 4 && m < 15) for (const [l, r] of [[0, 0], [1, 2], [2, 3]]) if (rnd() < .2) { const q = gana(g.ls[r] * 2.2 + (gan == null ? 0 : gan ? -.5 : .5)); if (vivos(g, q, .7).includes(r) && g.lt[1 - q][l] === 0 && g.pq[1 - q][l] < 5) { g.pq[1 - q][l]++; const e = pon(g, out, { m, s: q, t: `Placa de torre en ${LNS[l]}`, ty: 'plate', at: LNS[l], ln: l, f: .7 + l * .02 }), v = l === 2 && vivos(g, q, .7).includes(4) ? [r, 4] : [r]; e.pt = [[], []]; e.pt[q] = v; v.forEach(x => oro(g, e, q, x, 130 / v.length)) } }
+  const ob = out.some(e => e.at === 'baron' && e.ty !== 'kill' || e.ty === 'drake');
+  if (g.xt) { torre(g, out, g.xt.q, 'Torre', .7, g.xt.l); g.xt = null }
+  else if (g.hp && g.hp.t === m) { if (vivos(g, g.hp.q, .75).length > 1) torre(g, out, g.hp.q, `${NMm.h}: torre`, .75, g.lt[1 - g.hp.q][1] ? null : 1); g.hp = null }
+  else if (m > 10 && !(ob && m < 20)) {
+    const lid = g.g > 0 ? 0 : 1, ven = Math.abs(g.g), df = up(.85); for (const q of [0, 1]) { const f = q ? -df : df, w = vivos(g, q, .85).length; if (!w) continue; const p = clamp((m > 13 ? .05 : .02) + (gan === q ? .1 + dif * .08 : 0) + Math.max(0, f) * .04 + (bf === (q ? -1 : 1) ? .34 : 0) + (q === lid ? clamp(ven / 40000, 0, .16) + (m - 11) * .003 : 0), 0, .92) * (gan === 1 - q ? .15 : 1) * (f < -1 ? .2 : 1); if (rnd() < p) { torre(g, out, q, q === lid || m < 14 ? 'Torre' : 'Torre robada', .84 + (ob ? .06 : 0)); if (w > 2 && (dif > 2 && gan === q || bf === (q ? -1 : 1) && rnd() < .3)) torre(g, out, q, 'Otra torre', .95); break } }
+  }
+  for (const s of [0, 1]) g.pl[s].forEach((p, r) => { p.lv = Math.min(18, Math.max(p.lv, Math.floor(1 + Math.pow(m, .84) * [.98, .92, 1, .84, .72][r]))); p.dmg += p.g * .035 * [1, .8, 1.3, 1.35, .45][r] });
+  // El Nexo cae cuando hay una calle abierta y gente de sobra para entrar
+  if (m > 19) { const f = .96, df = up(f); for (const q of (g.g > 0 ? [0, 1] : [1, 0])) { const ab = g.lt[1 - q].some(x => x > 2), dq = q ? -df : df, w = vivos(g, q, f).length, ld = (q ? -g.g : g.g) / 1000; if (g.end || w < 3 || !ab) continue; if (rnd() < clamp((dq > 1 ? .14 * dq : 0) + (gan === q ? .06 : 0) + (bf === (q ? -1 : 1) ? .12 : 0) + clamp(ld * .014, -.1, .2) + (m - 31) * .012, 0, .95) * (dq < 0 ? .15 : 1) || m > 54) { g.end = 1; g.w = q; g.tw[q] += 2; const e = pon(g, out, { m, s: q, t: 'Cae el Nexo', ty: 'nexus', at: 'nexus', big: 1, f }); e.pt = [[], []]; e.pt[q] = vivos(g, q, f) } } if (m > 58 && !g.end) { g.end = 1; g.w = g.g > 0 ? 0 : 1; g.tw[g.w] += 2; const e = pon(g, out, { m, s: g.w, t: 'Cae el Nexo', ty: 'nexus', at: 'nexus', big: 1, f }); e.pt = [[], []]; e.pt[g.w] = vivos(g, g.w, f) } }
+  g.g = goldOf(g, 0) - goldOf(g, 1); g.h.push(Math.round(g.g)); g.mo = clamp(g.mo + (gan == null ? 0 : gan ? -.05 : .05), -1.2, 1.2); out.sort((a, b) => (a.f || 0) - (b.f || 0)); g.last = out; return out
 }
 const goldOf = (g, s) => sum(g.pl[s].map(p => p.g)), itemsOf = p => clamp(Math.floor((p.g - 500) / 2600), 0, 6);
 // ---------- Decisiones: saltan según lo que pasa en la partida ----------
-function killEv(g, s, n, at) { const P = g.pl[s], Q = g.pl[1 - s], vs = shuf([0, 1, 2, 3, 4].filter(r => !(Q[r].dead > g.m))).slice(0, n), kl = []; for (const v of vs) { const r = pick([0, 1, 2, 3, 3, 4]); P[r].k++; P[r].g += 300; Q[v].d++; g.k[s]++; kl.push([r, v]); Q[v].dead = g.m + 1.35 + Q[v].lv * .045; for (const q of shuf([0, 1, 2, 3, 4].filter(q => q !== r)).slice(0, 2)) { P[q].a++; P[q].g += 60 } } if (!kl.length) return; const L = s ? g.B : g.A, O = s ? g.A : g.B; (g.xq = g.xq || []).push({ s, ty: 'kill', kl, at, big: n > 1 ? 1 : 0, f: .62, all: n > 1, t: n > 1 ? `La jugada deja ${kl.length} bajas. ${L[kl[0][0]].n} remata` : `${L[kl[0][0]].n} acaba con ${O[kl[0][1]].n}` }) }
+function killEv(g, s, n, at) { // bajas que deja una decisión: pasan al empezar el minuto siguiente
+  g.m++; const f = .5, a = [vivos(g, 0, f), vivos(g, 1, f)], Z = FO[at] || (n > 1 ? [0, 1, 2, 3, 4] : [1, 2, 4, 3]), pt = a.map(A => { const q = A.filter(r => Z.includes(r)); return q.length ? q : A }), sc = g.k[0] + g.k[1], e = pt[0].length && pt[1].length ? baja(g, s, n, at, f, pt, n > 1) : null; g.m--; if (!e) return;
+  const L = s ? g.B : g.A, V = s ? g.A : g.B, [r, v] = e.kl[0]; e.big = e.kl.length > 1 || !sc ? 1 : 0; e.t = e.kl.length > 1 ? `La jugada deja ${e.kl.length} bajas. ${L[r].n} remata` : `${L[r].n} acaba con ${V[v].n}`; (g.xq = g.xq || []).push(e)
+}
 function callNow(g, lv) {
   const m = g.m, nc = g.nc || 0; if (g.end || m < 5 || m > 44 || m - (g.lc ?? -9) < 5 || nc >= 6) return null;
   const N = NM(), D = G.orig ? 'guardián' : 'dragón', al = s => [0, 1, 2, 3, 4].filter(r => !(g.pl[s][r].dead > m + .5)), my = al(0), th = al(1), up = my.length - th.length, K = (g.last || []).filter(e => e.ty === 'kill'), won = sum(K.filter(e => !e.s).map(e => e.kl.length)), lost = sum(K.filter(e => e.s).map(e => e.kl.length)), gd = g.g, C = [], dn = r => g.B[r].n, mn = r => g.A[r].n;
@@ -60,9 +104,9 @@ function callNow(g, lv) {
 }
 const callBest = c => c.o.map((o, i) => [i, (o.p * 2 - 1) * o.k + ({ ba: 650, dr: 150, hr: 150, tower: 200, kill1: 120, kill2: 260 }[o.f] || 0) * (o.p * 2 - 1)]).sort((a, b) => b[1] - a[1])[0][0];
 function callRes(g, c, k) {
-  const o = c.o[k], ok = rnd() < o.p, x = Math.round((ok ? 1 : -1) * o.k * (.75 + rnd() * .5)); g.g += x; g.pl[x > 0 ? 0 : 1].forEach(p => p.g += Math.abs(x) / 5); (g.xq = g.xq || []).push({ ty: 'move', at: o.at, s: 0, f: .5, all: 1 });
-  if (['ba', 'dr', 'hr'].includes(o.f)) g.fo = { k: o.f, q: ok ? 0 : 1 }; if (o.f === 'tower' && ok) g.xt = 0; if (o.f === 'kill1') killEv(g, ok ? 0 : 1, 1, o.at); if (o.f === 'kill2') killEv(g, ok ? 0 : 1, ri(2, 3), o.at); if (!ok && o.f === 'tower' && rnd() < .35) killEv(g, 1, 1, o.at);
-  const e = { m: g.m, s: ok ? 0 : 1, big: 1, ty: 'call', t: `${o.n}: ${ok ? `sale bien (+${x} de oro)` : `sale mal (${x} de oro)`}` }; g.ev.push(e); return e
+  const o = c.o[k], ok = rnd() < o.p, x = Math.round(o.k * (.75 + rnd() * .5)), pg = o.f === 'safe' || o.f === 'farm'; if (pg) g.pl[ok ? 0 : 1].forEach((p, r) => p.g += x * (o.f === 'farm' && ok ? r === o.r ? .6 : .1 : .2)); g.g = goldOf(g, 0) - goldOf(g, 1); g.mo = clamp((g.mo || 0) + (ok ? 1 : -1) * o.k / 1900, -1.4, 1.4);
+  if (['ba', 'dr', 'hr'].includes(o.f)) g.fo = { k: o.f, q: ok ? 0 : 1 }; if (o.f === 'tower' && ok) g.xt = { q: 0, l: LNS.indexOf(o.at) }; if (o.f === 'kill1') killEv(g, ok ? 0 : 1, 1, o.at); if (o.f === 'kill2') killEv(g, ok ? 0 : 1, ri(2, 3), o.at); if (!ok && o.f === 'tower' && rnd() < .35) killEv(g, 1, 1, o.at);
+  const e = { m: g.m, s: ok ? 0 : 1, big: 1, ty: 'call', t: `${o.n}: ${ok ? 'sale bien' : 'sale mal'}${pg ? ` (${ok ? '+' : '−'}${x} de oro)` : ''}` }; g.ev.push(e); if (!g.xq && !g.fo) (g.xq = []).push({ ty: 'move', at: o.at, s: 0, f: .5, all: 1, pt: [vivos(g, 0, 1.5), []] }); return e
 }
 function addStats(g) { g.A.forEach((p, i) => { (p.us = p.us || {})[g.da[i]] = G.wk; const q = g.pl[0][i]; p.st[0] += q.k; p.st[1] += q.d; p.st[2] += q.a }) }
 
@@ -79,39 +123,84 @@ const LN = { top: [[7, 46], [5, 40], [5, 30], [5, 20], [7, 11], [13, 5], [22, 5]
 const along = (l, u) => { const P = LN[l], t = clamp(u, 0, 1) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(t)), f = t - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f] };
 const PIT = { baron: [21, 19], drake: [43, 45], river: [26, 24], river2: [38, 40] }, CAMP = [[14, 28], [17, 35], [12, 22], [31, 41], [33, 48], [40, 52]], TWP = [[[5, 21], [6, 33], [7, 43]], [[25, 39], [21, 43], [17, 47]], [[44, 58], [31, 58], [19, 57]]], FNT = [3, 60], NEX = [8, 55], VIS = [[18, 15], [24, 27], [39, 37], [45, 48], [30, 26]];
 const mir = (s, [x, y]) => s ? [63 - x, 63 - y] : [x, y]; // s = lado (0 azul, 1 rojo)
+// Los jugadores llegan primero y la jugada pasa después: un suceso espera a que estén en el sitio quienes participan
+const RAD = 6.5, dst = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const uDe = (l, p) => { let b = 0, bd = 1e9; for (let i = 0; i <= 80; i++) { const d = dst(along(l, i / 80), p); if (d < bd) { bd = d; b = i / 80 } } return b };
 class Live {
-  constructor(g) { this.g = g; this.t = 0; this.q = []; this.fx = []; this.fr = { top: .5, mid: .5, bot: .5 }; this.ag = []; this.shown = { k: [0, 0], tw: [0, 0] }; for (const s of [0, 1]) for (let r = 0; r < 5; r++) { const sd = this.sd(s); this.ag.push({ s, r, sd, p: mir(sd, [FNT[0] + r * .9, FNT[1] - (r % 2) * 1.6]), path: [], dead: 0, hp: 1, rc: 0, c: ri(0, 5), off: [Math.cos(r * 1.26) * 1.7, Math.sin(r * 1.26) * 1.7] }) } this.lt = [[0, 0, 0], [0, 0, 0]] }
-  sd(s) { return s ? 1 - this.g.side : this.g.side }
-  go(a, x, y) { a.path = route(a.p, [x, y]) }
-  spot(at) { return PIT[at] || (at === 'river' ? PIT.river : at === 'nexus' ? mir(1 - this.sd(this.g.w), NEX) : at === 'jg' ? mir(ri(0, 1), CAMP[ri(0, 5)]) : along(at, this.fr[at] ?? .5)) }
-  plan(evs) { // decide a dónde va cada uno durante el próximo minuto
-    const g = this.g, m = g.m, adv = clamp(g.g / 12000, -.24, .24) * (g.side ? -1 : 1); for (const l of ['top', 'mid', 'bot']) this.fr[l] = clamp(.5 + adv + (rnd() - .5) * .14, .2, .8);
-    this.q = evs.filter(e => e.f).sort((a, b) => a.f - b.f).map(e => ({ e, pos: this.spot(e.at) })); const big = this.q.filter(q => q.e.all || ['drake', 'baron', 'herald', 'nexus', 'grub'].includes(q.e.ty)), pl = this.g;
-    for (const a of this.ag) {
-      if (a.dead) continue; const sty = a.s ? g.sb : g.sa, dir = a.sd ? 1 : -1; let l = a.r === 0 ? 'top' : a.r === 2 ? 'mid' : 'bot', T; if (m > 15) { if (a.r > 2) l = m % 6 < 3 ? 'mid' : 'bot'; if (a.r === 0) l = sty === 'L' ? (m % 8 < 4 ? 'top' : 'bot') : 'top' }
-      if (a.r === 1) { a.c = (a.c + 1) % 6; T = mir(a.sd, CAMP[a.c]) } else if (a.r === 4 && m > 7 && m % 3 === 0) T = VIS[ri(0, 4)]; else T = along(l, this.fr[l] + dir * .045); a.home = T;
-      const mine = this.q.find(q => q.e.kl?.some(([k, v]) => q.e.s === a.s ? k === a.r : v === a.r) || q.e.ty === 'tower' && q.e.s === a.s && (l === q.e.at || rnd() < .4)); const ob = big[0]; let to = null, lead = .34; if (mine) to = mine; else if (ob && (a.r !== 0 || sty !== 'L' || ob.e.ty === 'nexus' || ob.e.ty === 'baron' || rnd() < .4) && (ob.e.ty !== 'move' || a.s === ob.e.s || rnd() < .35)) to = ob; a.to = to;
-      const far = to ? Math.hypot(a.p[0] - to.pos[0], a.p[1] - to.pos[1]) : 0; if (to) { a.at = Math.max(0, to.e.f - .12 - far / 60 * 1.05); if (a.at < .05) this.fight(a, to); else this.go(a, T[0] + a.off[0] * .4, T[1] + a.off[1] * .4) } else { a.at = 2; this.go(a, T[0] + a.off[0] * .4, T[1] + a.off[1] * .4) }
-    }
+  constructor(g) {
+    this.g = g; this.t = 0; this.q = []; this.fx = []; this.wt = 0; this.fr = { top: .5, mid: .5, bot: .5 }; this.ag = []; this.shown = { k: [0, 0], tw: [0, 0] }; this.lt = [[0, 0, 0], [0, 0, 0]]; this.fg = [0, 1].map(() => [0, 0, 0, 0, 0]); this.kd = [0, 1].map(() => [0, 1, 2, 3, 4].map(() => [0, 0, 0]));
+    this.tu = [0, 1].map(sd => LNS.map((l, i) => [0, 1, 2].map(t => uDe(l, mir(sd, TWP[sd ? 2 - i : i][t])))));
+    for (const s of [0, 1]) for (let r = 0; r < 5; r++) { const sd = this.sd(s); this.ag.push({ s, r, sd, p: mir(sd, [FNT[0] + r * .9, FNT[1] - (r % 2) * 1.6]), path: [], dead: 0, hp: 1, rc: 0, c: ri(0, 5), off: [Math.cos(r * 1.26) * 1.7, Math.sin(r * 1.26) * 1.7], gt: 0, hu: 0 }) }
   }
-  fight(a, q) { a.to = null; const c = CH[(a.s ? this.g.db : this.g.da)[a.r]], front = c.t > 0 ? 1.2 : a.r === 3 || a.r === 2 ? 4.2 : 2.6, b = mir(a.sd, FNT), dx = b[0] - q.pos[0], dy = b[1] - q.pos[1], n = Math.hypot(dx, dy) || 1, sp = (a.r - 2) * 1.5; this.go(a, q.pos[0] + dx / n * front - dy / n * sp, q.pos[1] + dy / n * front + dx / n * sp) }
-  // Vida: baja al cruzarse con rivales, cae en picado antes de una muerte y se recupera sola o volviendo a base
+  sd(s) { return s ? 1 - this.g.side : this.g.side }
+  go(a, x, y) { a.path = route(a.p, [x, y]); a.dst = [x, y] }
+  // Torre en pie más adelantada de un lado en una calle (posición a lo largo de la calle)
+  lin(sd, i) { const n = this.lt[this.sd(0) === sd ? 0 : 1][i]; return n > 2 ? sd ? .97 : .03 : this.tu[sd][i][n] }
+  lims(i) { const a = this.lin(0, i), b = this.lin(1, i); return [Math.min(a, b) + .015, Math.max(a, b) - .015] }
+  spot(e) { const at = e.at, g = this.g; if (e.ty === 'tower' || e.ty === 'plate') { const sd = this.sd(1 - e.s); return mir(sd, TWP[sd ? 2 - e.ln : e.ln][e.ty === 'tower' ? e.ti - 1 : 0]) } if (PIT[at]) return PIT[at]; if (at === 'nexus') return mir(this.sd(1 - g.w), NEX); if (at === 'jg') return mir(e.s != null ? this.sd(rnd() < .6 ? 1 - e.s : e.s) : ri(0, 1), CAMP[ri(0, 5)]); return along(at, this.fr[at] ?? .5) }
+  plan(evs) { // al empezar el minuto: qué va a pasar y quién tiene que estar allí
+    const g = this.g, m = g.m; this.fg = [0, 1].map(() => [0, 0, 0, 0, 0]); this.wt = 0; this.at = null;
+    this.q = evs.filter(e => e.f).map(e => { const pt = e.pt || [[], []], who = [0, 1].flatMap(s => pt[s].map(r => s * 5 + r)), key = e.kl ? e.kl.flatMap(([k, v]) => [e.s * 5 + k, (1 - e.s) * 5 + v]) : pt[e.s].map(r => e.s * 5 + r); return { e, who, key: [...new Set(key)], pos: this.spot(e) } }).sort((a, b) => a.e.f - b.e.f);
+    // Dos peleas seguidas del mismo minuto son la misma pelea
+    const K = this.q.filter(q => q.e.kl); for (let i = 1; i < K.length; i++) K[i].pos = K[0].pos;
+    // Próximo objetivo: los equipos se colocan antes de que salga
+    this.ob = !g.al && g.nd - m <= 1 && g.nd > m ? 'drake' : m > 18 && g.nb - m <= 1 && g.nb > m ? 'baron' : null; for (const a of this.ag) { a.gt = 0; a.vis = a.r === 4 && m > 5 && rnd() < .3 ? VIS[ri(0, 4)] : null }
+  }
+  tarea(a) { const id = a.s * 5 + a.r; return this.q.find(q => q.who.includes(id) || q.e.ty === 'nexus' && a.s === q.e.s) }
+  frentes(dt) { // las oleadas avanzan por la calle según quién aprieta, y nunca pasan de una torre en pie
+    const g = this.g, viv = [0, 1].map(s => this.ag.filter(a => a.s === s && !a.dead).length); LNS.forEach((l, i) => {
+      const [lo, hi] = this.lims(i), t = this.q.find(q => (q.e.ty === 'tower' || q.e.ty === 'plate') && q.e.ln === i), due = [0, 1].map(s => this.ag[s * 5 + LNR[l]]); let z;
+      if (t && t.e.f - this.t < .5) z = this.sd(t.e.s) ? lo : hi; else { const sg = g.side ? -1 : 1, p = clamp(((g.ls?.[LNR[l]] || 0) * .35 + (viv[0] - viv[1]) * .14 + (due[0].dead ? -.25 : 0) + (due[1].dead ? .25 : 0) + g.g / 26000) * sg, -.9, .9); z = (lo + hi) / 2 + p * (hi - lo) / 2 }
+      const v = dt * (t ? 1.5 : .55); this.fr[l] = clamp(this.fr[l] + clamp(z - this.fr[l], -v, v), Math.min(lo, hi), Math.max(lo, hi)) })
+  }
+  // Puesto de cada uno cuando no hay jugada: calle, jungla, visión, defensa o colocarse para el objetivo
+  puesto(a) {
+    const g = this.g, m = g.m, dir = a.sd ? 1 : -1, viv = [0, 1].map(s => this.ag.filter(x => x.s === s && !x.dead).length), men = viv[1 - a.s] - viv[a.s];
+    const cal = (l, k = .042) => { const i = LNS.indexOf(l), own = this.lin(a.sd, i), u = this.fr[l] + dir * k; return along(l, a.sd ? Math.min(own + .03, Math.max(u, this.fr[l])) : Math.max(own - .03, Math.min(u, this.fr[l]))) };
+    if (men > 1 && m > 12) { const i = LNS.map((l, i) => [i, Math.abs(this.fr[l] - (a.sd ? 1 : 0))]).sort((x, y) => x[1] - y[1])[0][0], u = this.lin(a.sd, i); return along(LNS[i], clamp(u - dir * -.025, .02, .98)) }
+    if (a.r === 1 && !(this.ob && m > 8)) return mir(a.sd, CAMP[a.c]);
+    if (this.ob && (m > 13 ? a.r !== 0 : a.r === 1 || a.r === 4)) { const P = PIT[this.ob], F = mir(a.sd, FNT), d = dst(F, P); return [P[0] + (F[0] - P[0]) / d * 8, P[1] + (F[1] - P[1]) / d * 8] }
+    if (a.vis) { const v = this.ag.some(x => x.sd !== a.sd && !x.dead && dst(x.p, a.vis) < 7) ? null : a.vis; if (v) return v }
+    if (m < 15) return cal(a.r === 0 ? 'top' : a.r === 2 ? 'mid' : 'bot', a.r === 4 ? .058 : a.r === 3 ? .05 : .042);
+    const lad = g.nd - m < 3 && !g.al ? 'bot' : 'top'; return cal(a.r > 2 ? 'mid' : a.r === 0 ? lad === 'bot' ? 'top' : 'bot' : lad === 'bot' ? 'bot' : 'top', a.r === 4 ? .06 : .05)
+  }
+  // Sitio de cada uno en una pelea: los que aguantan delante, los tiradores detrás
+  linea(a, q) {
+    const T = q.e.ty, c = CH[(a.s ? this.g.db : this.g.da)[a.r]], obj = T !== 'kill' && T !== 'move', at = obj && a.s === q.e.s, b = mir(a.sd, FNT), dx = b[0] - q.pos[0], dy = b[1] - q.pos[1], n = Math.hypot(dx, dy) || 1, fr = (obj ? at ? .6 : 6 : .4) + (c.t > 0 ? 1 : a.r === 3 || a.r === 2 ? 3 : 1.9), sp = (a.r - 2) * 1.15; return [q.pos[0] + dx / n * fr - dy / n * sp, q.pos[1] + dy / n * fr + dx / n * sp]
+  }
+  // Vida: en calle se gasta poco a poco, en una pelea cae de golpe y en la base se cura
   life(a, dt) {
-    const F = mir(a.sd, FNT); if (Math.hypot(a.p[0] - F[0], a.p[1] - F[1]) < 6) { a.hp = Math.min(1, a.hp + dt * 9); return } let near = 0; for (const b of this.ag) if (b.sd !== a.sd && !b.dead && Math.hypot(a.p[0] - b.p[0], a.p[1] - b.p[1]) < 6.5) near++;
-    a.hp = near ? Math.max(.15, a.hp - dt * (.28 + rnd() * .5) * Math.min(2, near)) : Math.min(1, a.hp + dt * .2);
-    for (const { e } of this.q) if (e.kl && e.f - this.t < .15) { const v = e.s !== a.s && e.kl.some(k => k[1] === a.r), k = e.s === a.s && e.kl.some(k => k[0] === a.r), u = Math.max(0, e.f - this.t) / .15; if (v) a.hp = Math.min(a.hp, .05 + u * .7); else if (k) a.hp = Math.min(a.hp, .35 + u * .5) }
-    if (a.hp < .3 && !a.to && !near && this.g.m > 2 && rnd() < dt * 12) { a.rc = .15; a.path = [] }
+    if (dst(a.p, mir(a.sd, FNT)) < 6) { a.hp = Math.min(1, a.hp + dt * 9); return } let near = 0; for (const b of this.ag) if (b.sd !== a.sd && !b.dead && dst(a.p, b.p) < 6.5) near++; const T = this.tarea(a), pel = T?.e.kl && near;
+    a.hp = pel ? Math.max(.2, a.hp - dt * (.5 + rnd() * .5) * Math.min(2, near)) : near ? a.hp > .42 ? a.hp - dt * (.12 + rnd() * .3) : a.hp + dt * .05 : Math.min(1, a.hp + dt * .22);
+    for (const { e } of this.q) if (e.kl && e.f - this.t < .13) { const v = e.s !== a.s && e.kl.some(k => k[1] === a.r), k = e.s === a.s && e.kl.some(k => k[0] === a.r), u = Math.max(0, e.f - this.t) / .13; if (v && near) a.hp = Math.min(a.hp, .05 + u * .7); else if (k && near) a.hp = Math.min(a.hp, .4 + u * .5) }
   }
   hpOf(s) { const A = this.ag.filter(a => a.s === s && !a.dead); return A.length ? avg(A.map(a => a.hp)) : 0 }
+  // Lo que se enseña de un jugador: cada baja y cada torre suma su oro cuando ocurre en el mapa
+  view(s, r) { const p = this.g.pl[s][r], u = this.q.length || this.t < 1 ? Math.min(1, this.t) : 1, b = p.b0 ?? p.g, fin = p.g - b, ev = sum((this.g.last || []).filter(e => e.gd).flatMap(e => e.gd).filter(x => x[0] === s && x[1] === r).map(x => x[2])); return u >= 1 && !this.q.length ? { g: p.g, cs: p.cs, k: this.kd[s][r] } : { k: this.kd[s][r], g: b + (fin - ev) * u + this.fg[s][r], cs: (p.c0 ?? p.cs) + (p.cs - (p.c0 ?? p.cs)) * u } }
+  oro(s) { return sum([0, 1, 2, 3, 4].map(r => this.view(s, r).g)) }
+  listo(q) { const e = q.e; if (e.ty === 'move') return 1; const K = q.key.map(i => this.ag[i]).filter(a => !a.dead), R = e.kl ? RAD - 1 : RAD, n = K.filter(a => dst(a.p, q.pos) < R).length; return e.kl ? n === K.length : n >= Math.min(K.length, e.ty === 'nexus' ? 3 : Math.max(1, K.length - 1)) }
   step(dt, cb) { // dt en minutos de juego
-    const T0 = this.t; this.t += dt; const g = this.g, f = this.t;
+    this.t += dt; const g = this.g, base = a => mir(a.sd, FNT); this.frentes(dt);
     for (const a of this.ag) {
-      if (a.dead) { a.dead -= dt; if (a.dead <= 0) { a.dead = 0; a.hp = 1; a.p = mir(a.sd, FNT); this.go(a, ...(a.home || along('mid', .5))) } continue }
-      if (a.to && f >= a.at) { a.rc = 0; this.fight(a, a.to) } if (a.rc > 0) { a.rc -= dt; if (a.rc <= 0) { a.rc = 0; a.hp = 1; a.p = mir(a.sd, FNT); this.go(a, ...(a.home || along('mid', .5))) } continue } let v = 62 * dt; while (v > 0 && a.path.length) { const [x, y] = a.path[0], dx = x - a.p[0], dy = y - a.p[1], d = Math.hypot(dx, dy); if (d <= v) { a.p = [x, y]; a.path.shift(); v -= d } else { a.p = [a.p[0] + dx / d * v, a.p[1] + dy / d * v]; v = 0 } }
-      if (!a.path.length && !a.to && a.home && rnd() < dt * 7) { const h = a.r === 1 ? mir(a.sd, CAMP[a.c = (a.c + 1) % 6]) : [a.home[0] + (rnd() - .5) * 5, a.home[1] + (rnd() - .5) * 5]; const s = snap(...h); if (a.r === 1 || Math.hypot(s[0] - a.p[0], s[1] - a.p[1]) < 9) this.go(a, ...s) } this.life(a, dt);
+      if (a.dead) { a.dead -= dt; if (a.dead <= 0) { a.dead = 0; a.hp = 1; a.p = base(a); a.path = []; a.gt = 0; a.hu = 0 } continue }
+      const T = this.tarea(a), qd = T ? T.e.f - this.t : 9, sp = T && dst(a.p, T.pos) > RAD;
+      if (a.rc > 0) { if (T && qd < .22 && sp) a.rc = 0; else { a.rc -= dt; if (a.rc <= 0) { a.rc = 0; a.hp = 1; a.p = base(a); a.path = []; a.gt = 0 } continue } }
+      if (a.hu > 0) a.hu -= dt; a.gt -= dt;
+      const ya = T && T.e.ty !== 'move' && qd < dst(a.p, T.pos) * 1.55 / 88 + .15, mal = a.hp < .36 && !ya || a.hu > 0 && !ya;
+      if (ya || T?.e.ty === 'move' && qd < .4) { if (a.gt <= 0 || a.md !== 'j') { a.md = 'j'; a.gt = .1; const [x, y] = this.linea(a, T); if (!a.dst || dst(a.dst, [x, y]) > 1.5 || !a.path.length) this.go(a, x, y) } }
+      else if (mal) { // con poca vida, o tras perder una pelea, hacia casa y a curarse
+        const E = this.ag.some(b => b.sd !== a.sd && !b.dead && dst(a.p, b.p) < 9), F = base(a), cas = dst(a.p, F) < dst(a.p, mir(1 - a.sd, FNT)) - 4; if (a.hp < .5 && !E && cas) { a.rc = .13; a.path = []; continue } if (a.gt <= 0 || a.md !== 'h') { a.md = 'h'; a.gt = .22; const d = dst(a.p, F), k = Math.min(1, 22 / d); this.go(a, a.p[0] + (F[0] - a.p[0]) * k, a.p[1] + (F[1] - a.p[1]) * k) }
+      } else if (a.gt <= 0 || a.md !== 'p') { a.md = 'p'; a.gt = .09 + rnd() * .08; let P = this.puesto(a); if (a.r === 1 && dst(a.p, P) < 2) { a.w = (a.w || 0) + a.gt; if (a.w > .16) { a.w = 0; a.c = (a.c + 1) % 6; P = this.puesto(a) } } const [x, y] = snap(P[0] + a.off[0] * .45 + (rnd() - .5) * 1.6, P[1] + a.off[1] * .45 + (rnd() - .5) * 1.6); if (dst(a.p, [x, y]) > 1.2) this.go(a, x, y) }
+      let v = 88 * dt; if (a.md === 'j' && T) { const L = Math.max(0, a.path.length * 2.3); v = clamp(L / Math.max(.03, qd - .05), 88, 165) * dt } while (v > 0 && a.path.length) { const [x, y] = a.path[0], dx = x - a.p[0], dy = y - a.p[1], d = Math.hypot(dx, dy); if (d <= v) { a.p = [x, y]; a.path.shift(); v -= d } else { a.p = [a.p[0] + dx / d * v, a.p[1] + dy / d * v]; v = 0 } }
+      this.life(a, dt)
     }
-    for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) { const a = this.ag[i], b = this.ag[j]; if (a.dead || b.dead) continue; const dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1], d = Math.hypot(dx, dy); if (d < 2.7) { const k = Math.min(.5, (2.7 - d) * dt * 30), ux = d ? dx / d : 1, uy = d ? dy / d : 0; for (const [q, z] of [[a, -1], [b, 1]]) { const x = q.p[0] + ux * k * z, y = q.p[1] + uy * k * z; if (walk(Math.round(x), Math.round(y))) q.p = [x, y] } } }
-    while (this.q.length && this.q[0].e.f <= f) { const { e, pos } = this.q.shift(); if (e.kl) { for (const [k, v] of e.kl) { const a = this.ag[(1 - e.s) * 5 + v], b = this.ag[e.s * 5 + k]; if (!a.dead) { a.dead = .3 + g.pl[1 - e.s][v].lv * .04; a.path = []; this.fx.push({ x: a.p[0], y: a.p[1], t: 1, k: 'x', s: a.sd }) } b.hp = Math.min(b.hp, .22 + rnd() * .4) } } if (e.ty === 'tower') { this.lt[1 - e.s][e.ln] = e.ti; const p = mir(this.sd(1 - e.s), TWP[this.sd(1 - e.s) ? 2 - e.ln : e.ln][e.ti - 1]); this.fx.push({ x: p[0], y: p[1], t: 1, k: 'o' }) } if (['drake', 'baron', 'herald', 'grub', 'nexus'].includes(e.ty)) this.fx.push({ x: pos[0], y: pos[1], t: 1, k: 'o', big: 1 }); if (e.ty !== 'move') cb(e) }
-    this.fx.forEach(q => q.t -= dt * 2.2); this.fx = this.fx.filter(q => q.t > 0); return this.t >= 1;
+    for (let i = 0; i < 10; i++) for (let j = i + 1; j < 10; j++) { const a = this.ag[i], b = this.ag[j]; if (a.dead || b.dead) continue; const dx = b.p[0] - a.p[0], dy = b.p[1] - a.p[1], d = Math.hypot(dx, dy); if (d < 2.3) { const k = Math.min(.5, (2.3 - d) * dt * 30), ux = d ? dx / d : 1, uy = d ? dy / d : 0; for (const [q, z] of [[a, -1], [b, 1]]) { const x = q.p[0] + ux * k * z, y = q.p[1] + uy * k * z; if (walk(Math.round(x), Math.round(y))) q.p = [x, y] } } }
+    while (this.q.length && this.q[0].e.f <= this.t) {
+      const q = this.q[0], { e, pos } = q; if (!this.listo(q)) { this.wt += dt; if (this.wt < .45) break; for (const i of q.key) { const a = this.ag[i]; if (!a.dead && dst(a.p, pos) > RAD - 1) { this.fx.push({ x: a.p[0], y: a.p[1], t: 1, k: 'o' }); a.p = snap(...this.linea(a, q)); a.path = []; a.rc = 0; this.tps = (this.tps || 0) + 1 } } }
+      this.q.shift(); this.wt = 0; (e.gd || []).forEach(([s, r, x]) => this.fg[s][r] += x);
+      if (e.kl) { (e.as || []).forEach(r => this.kd[e.s][r][2]++); for (const [k, v] of e.kl) { this.kd[e.s][k][0]++; this.kd[1 - e.s][v][1]++; const a = this.ag[(1 - e.s) * 5 + v], b = this.ag[e.s * 5 + k]; if (!a.dead) { a.dead = Math.max(.05, g.pl[1 - e.s][v].dead - (g.m - 1 + e.f)); a.path = []; this.fx.push({ x: a.p[0], y: a.p[1], t: 1, k: 'x', s: a.sd }) } b.hp = Math.min(b.hp, .3 + rnd() * .4) } if (!this.q.some(x => x.e.kl)) for (const i of q.who) { const a = this.ag[i]; if (a.s !== e.s && !a.dead) { a.hu = .3; a.gt = 0 } } }
+      if (e.ty === 'tower') this.lt[1 - e.s][e.ln] = e.ti; if (e.ty === 'tower' || e.ty === 'plate') this.fx.push({ x: pos[0], y: pos[1], t: e.ty === 'plate' ? .5 : 1, k: 'o' }); if (['drake', 'baron', 'herald', 'grub', 'nexus'].includes(e.ty)) this.fx.push({ x: pos[0], y: pos[1], t: 1, k: 'o', big: 1 }); if (e.ty !== 'move') cb(e, q)
+    }
+    this.fx.forEach(q => q.t -= dt * 2.2); this.fx = this.fx.filter(q => q.t > 0); return this.t >= 1 && !this.q.length
   }
 }

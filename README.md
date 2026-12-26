@@ -43,6 +43,8 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/mercado.js` | Mercado de los clubes, premios, MVP y archivo de temporadas |
 | `juego/redes.js` | Sucesos y publicaciones de las redes |
 | `juego/clubes.js` | Cuadros, competiciones, fichas de club, redes y celebraciones |
+| `juego/filial.js` | Filial, juveniles y escudos sobre cualquier fondo |
+| `juego/plantillas.js` | Jugadores reales de academias y ligas regionales |
 | `juego/emision.js` | Pantalla del draft |
 | `juego/ui.js`, `ui2.js`, `sound.js` | Pantallas, partido en vivo y sonido |
 | `escritorio/` | Ventana de Windows, icono y fuentes |

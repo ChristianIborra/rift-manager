@@ -77,10 +77,10 @@ function newWorld(o) {
     l.teams.forEach((s, k) => {
       const [n, t, c1, c2, f, ro, fl = ''] = s.split('|'), ac = fl === 'A'; const id = G.T.length;
       const T = { i: id, n, t, c1, c2, l: l.id, f: +f, ac: ac ? 1 : 0, sty: pick('ESTLP'), pt: PARENT[t] || '', lcp: fl === 'L' ? 1 : 0, gst: fl === 'G' ? 1 : 0, ow: ownerName() }; { const c = (tierOf(T) === 1 || ['SLY', 'GAL', 'KCB'].includes(t) ? COACH[t] || '' : '').match(/^(.*)(\d)$/); T.co = c && !o.orig ? { n: c[1], lv: +c[2], rl: 1 } : { n: nick('E'), lv: clamp(Math.round((lvOf(T) - 58) / 7 + rnd() * 1.4), 1, 4) } } G.T.push(T); ids.push(id);
-      const base = lvOf(T) - (T.lcp ? 0 : k * .45) + nrm() * 1.2, rs = ro ? ro.split(',') : [];
+      const base = lvOf(T) - (T.lcp ? 0 : k * .45) + nrm() * 1.2, rs = ro ? ro.split(',') : [], X = o.orig ? [] : (ROS[n] || '').split(','); if (X[5]) T.co = { n: X[5], lv: T.co.lv, rl: 1 };
       for (let r = 0; r < 5; r++) {
-        const m = rs[r] && rs[r].match(/^(.*?)\s?(\d\d)([a-z]?)$/); let nm = m && m[1] !== '?' && !o.orig ? m[1] : null; if (nm) used.add(nm.toLowerCase());
-        const ovr = m ? +m[2] : Math.round(base + nrm() * 2), g = m && m[3] ? m[3].toUpperCase() : (!m && rnd() < .12 ? pick('KCENBP') : l.reg);
+        const m = rs[r] && rs[r].match(/^(.*?)\s?(\d\d)([a-z]?)$/); let nm = m && m[1] !== '?' && !o.orig ? m[1] : null; let xk = 0; if (!nm && X[r] && X[r] !== '?') { nm = X[r].replace(/~k$/, () => (xk = 1, '')); if (used.has(nm.toLowerCase())) nm = null } if (nm) used.add(nm.toLowerCase());
+        const ovr = m ? +m[2] : Math.round(base + nrm() * 2), g = xk ? 'K' : nm && !m?.[3] ? l.reg : m && m[3] ? m[3].toUpperCase() : (!m && rnd() < .12 ? pick('KCENBP') : l.reg);
         mkP(r, ovr, g, nm && AGES[nm] || (ovr > 84 ? ri(20, 25) : l.tier === 1 ? ri(19, 24) : ri(17, 24)), id, nm).rl = nm ? 1 : 0;
       }
       if (rnd() < .45) mkP(ri(0, 4), Math.round((l.lv - 6) + nrm() * 2), l.reg, ri(17, 21), id);
@@ -191,7 +191,7 @@ function endWeek() {
 }
 function fixLineup() { const L = lineup(G.my); if (L.some(p => !p)) { const keep = G.lu.slice(); autoLineup(); G.syn = clamp(G.syn - 3 * G.lu.filter((x, i) => x !== keep[i]).length, 0, 100) } }
 function newPatch() { G.tier = CH.map(() => { const x = rnd(); return x < .14 ? 3 : x < .42 ? 2 : x < .8 ? 1 : 0 }); G.up = {}; G.pj = 0 }
-function youth() { const n = G.fac.acad ? 1 + (rnd() < G.fac.acad * .2 ? 1 : 0) : (rnd() < .25 ? 1 : 0); const reg = natReg(G.T[G.my]); for (let i = 0; i < n; i++) { const o = 50 + G.fac.acad * 2.2 + rnd() * 7, p = mkP(ri(0, 4), Math.round(o), reg, ri(16, 18), -2); p.pt = Math.round(clamp(ov(p) + 6 + rnd() * (10 + G.fac.acad * 3.2), 60, 97)); p.s = 12; G.youth.push(p.i) } G.youth = G.youth.filter(i => PI.has(i) && PI.get(i).t === -2).slice(-6); const k = new Set(G.youth); G.P = G.P.filter(p => p.t !== -2 || k.has(p.i)); if (n) mail('Nuevos juveniles', `La cantera propone ${n === 1 ? 'un jugador' : n + ' jugadores'}. Míralos en Fichajes.`) }
+function youth() { const n = G.fac.acad ? 1 + (rnd() < G.fac.acad * .2 ? 1 : 0) : (rnd() < .25 ? 1 : 0); const reg = natReg(G.T[G.my]); for (let i = 0; i < n; i++) { const o = 50 + G.fac.acad * 2.2 + rnd() * 7, p = mkP(ri(0, 4), Math.round(o), reg, ri(16, 18), -2); p.pt = Math.round(clamp(ov(p) + 6 + rnd() * (10 + G.fac.acad * 3.2), 60, 97)); p.s = 12; G.youth.push(p.i) } G.youth = G.youth.filter(i => PI.has(i) && PI.get(i).t === -2).slice(-6); const k = new Set(G.youth); G.P = G.P.filter(p => p.t !== -2 || k.has(p.i)); if (n) mail('Nuevos juveniles', `La cantera propone ${n === 1 ? 'un jugador' : n + ' jugadores'}. Decide si los fichas o los mandas al filial.`), G.inbox[0].lk = 'juv' }
 
 // ---------- Patrocinios ----------
 const SLOT = { main: ['Principal', 1], tech: ['Técnico', .55], sec: ['Secundario', .35], sec2: ['Secundario 2', .35] };

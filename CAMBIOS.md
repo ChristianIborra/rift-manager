@@ -1,5 +1,15 @@
 # Cambios
 
+## 2.5.0
+
+- **Movimiento por el mapa**: cada jugada tiene participantes y lugar. Un suceso espera a que lleguen quienes participan. Quien pierde una pelea se retira, con poca vida se vuelve a base, los equipos se colocan antes de cada objetivo y las oleadas avanzan según las torres en pie. Medido en 150 partidas: bajas a distancia del 55 % a menos del 1 %; torres sin atacantes del 51 % al 0 %; Barón con menos de dos jugadores del 52 % al 0 %.
+- **Oro**: sale solo de súbditos, oro pasivo, bajas, asistencias, placas, torres y objetivos. Calibrado con 1.467 partidas profesionales de 2026 (registro de Oracle's Elixir): oro por minuto, diferencias, bajas, torres y duración. Con 3.000 de ventaja al minuto 15 gana en torno al 88 %. Marcador, bajas y oro cambian cuando la jugada ocurre en el mapa.
+- **Plantilla**: pestañas Primer equipo, Filial y Juveniles. Comparación con el titular antes de subir a alguien. Los juveniles se pueden mandar al filial. Se quitan Club > Filial y Fichajes > Cantera.
+- **Jugadores reales** en academias y ligas regionales (`plantillas.js`), solo en partidas nuevas. Los puestos sin confirmar siguen con jugadores inventados.
+- **Escudos**: si se confunden con el fondo pasan a blanco o van sobre una placa clara.
+- **Champ select**: música de tensión por capas, más grave en eliminatorias, y latido en los últimos 10 segundos.
+- Arrastrar imágenes del propio juego ya no abre el aviso de importar.
+
 ## 2.4.0
 
 - Draft con aspecto de retransmisión: paneles con splash art, baneos, campeones gastados en la serie por posición y grada al terminar.

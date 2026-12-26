@@ -1,14 +1,13 @@
 {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "programa": 1,
   "novedades": [
-    "Draft con aspecto de retransmisión: splash arts, primera selección, campeones gastados en la serie y nota de tu draft.",
-    "Mercado para todos los clubes, con ventanas, rumores y movimientos. Cerrado durante splits y torneos.",
-    "Competiciones con cuadro nuevo, fase de liga e historial de temporadas.",
-    "Ficha de cada club: plantilla, cuerpo técnico, palmarés, partidos y economía.",
-    "Redes sociales nuevas, con tuits que hablan de lo que pasa en tu partida.",
-    "Los títulos se celebran siempre: pantalla de campeones, música propia, premios, primas y MVP de la final.",
-    "Quinteto ideal de cada split y MVP de la temporada de tu liga.",
-    "Corregido: avanzar semana ya no juega sola una final a mitad de semana."
+    "Partidas coherentes: los jugadores se mueven primero y la jugada pasa después. Nadie mata de lejos ni caen torres solas.",
+    "El oro sale de lo que se ve: súbditos, bajas, placas, torres y objetivos, ajustado con más de mil partidas profesionales.",
+    "Plantilla con tres pestañas: primer equipo, filial y juveniles. Sube y baja jugadores cuando quieras.",
+    "Más de 350 jugadores reales nuevos en academias y ligas regionales (en partidas nuevas).",
+    "Los escudos se ven siempre, aunque sean del mismo color que el fondo.",
+    "Música de tensión en champ select, que crece con cada elección.",
+    "Arrastrar una imagen del propio juego ya no abre el aviso de importar."
   ]
 }

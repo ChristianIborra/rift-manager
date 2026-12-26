@@ -106,7 +106,8 @@ function takeTeam(id, o) {
   G.ves = null; G.neg = G.iv = G.deb = G.ape = G.bt = G.clq = G.salQ = null; G.cw = {}; G.pastW = []; G.lastM = null; if (G.rec) G.rec.c = {}; initVes(); clubLog(o.how); G.mgr.ct = o.own ? null : o.ct || ctDef(id); genOffers(3, 1); setObj(); budIni();
   mail(o.own ? `Nace ${T.n}` : `Bienvenido a ${T.n}`, o.own ? `Tienes ${eur(G.cash)}, cinco chavales con ganas y una plaza en ${LI[T.l].n}. Lo primero: firma un patrocinador principal y repasa la plantilla.` : `La directiva te da el mando en ${LI[T.l].n}. Objetivo: ${objTxt()}. Tienes ${eur(G.cash)} en caja. Empieza por los patrocinadores.`);
 }
-const eur = k => { const a = Math.abs(k), s = k < 0 ? '−' : ''; return s + (a >= 1000 ? (a / 1000).toLocaleString('es-ES', { maximumFractionDigits: a >= 10000 ? 1 : 2 }) + ' M€' : a.toLocaleString('es-ES', { maximumFractionDigits: a < 10 ? 1 : 0 }) + ' mil €') };
+const NF1 = [0, 1, 2].map(d => new Intl.NumberFormat('es-ES', { maximumFractionDigits: d }));
+const eur = k => { const a = Math.abs(k), s = k < 0 ? '−' : ''; return s + (a >= 1000 ? NF1[a >= 10000 ? 1 : 2].format(a / 1000) + ' M€' : NF1[a < 10 ? 1 : 0].format(a) + ' mil €') };
 function mail(t, b, act, tag, ex) { G.inbox.unshift({ i: G.nid++, y: G.year, s: G.step, t, b, act: act || null, rd: 0, tag: tag || '', w: G.wk, ex: ex ? G.wk + ex : 0 }); if (G.inbox.length > 60) G.inbox = G.inbox.filter((m, i) => i < 45 || (m.act && i < 60)) }
 function news(t) { G.news.unshift({ y: G.year, s: G.step, t }); G.news.length = Math.min(G.news.length, 40) }
 function pay(k, cat) { G.cash = r1(G.cash + k); const w = G.fin[0]; if (w) w.d[cat] = r1((w.d[cat] || 0) + k) }

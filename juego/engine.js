@@ -70,7 +70,7 @@ const value = p => { const o = ov(p), y = clamp(p.c - G.year + 1, 0, 4), a = p.a
 
 // ---------- Crear mundo ----------
 function newWorld(o) {
-  G = { v: 1, year: 2027, step: 0, slot: 0, nid: 1, T: [], P: [], L: {}, my: 0, own: 0, mgr: { name: o.name, rep: 50, tit: [], hist: [], w: 0, l: 0 }, lu: [], syn: 50, plan: 'T', inbox: [], sp: [], of: [], staff: { anal: 0, psy: 0, fis: 0, scout: 0 }, fac: { house: 1, cont: 0, shop: 0, acad: 0, arena: 0 }, cash: 0, loan: 0, fin: [], bal: [], conf: 60, obj: null, tr: { fo: 'eq', it: 1 }, tier: [], job: [], youth: [], INT: [], log: [], news: [], tick: 0, sm: 1, patch: 1, wk: 0, pastW: [], C: {}, champs: [], orig: o.orig ? 1 : 0, soc: { p: [], mood: 60 }, pr: {}, ow: {}, mem: [], eq: 1, dif: o.dif ?? 1, freeCo: FREECO.map(c => ({ n: c.slice(0, -1), lv: +c.slice(-1), rl: 1 })) }; setMode(G.orig);
+  G = { v: 1, year: 2027, step: 0, slot: 0, nid: 1, T: [], P: [], L: {}, my: 0, own: 0, mgr: { name: o.name, lg: { [o.la0 || 'es']: 100, ...((o.la1 ?? 'en') && (o.la1 ?? 'en') !== (o.la0 || 'es') ? { [o.la1 ?? 'en']: 45 } : {}) }, rep: 50, tit: [], hist: [], w: 0, l: 0 }, lu: [], syn: 50, plan: 'T', inbox: [], sp: [], of: [], staff: { anal: 0, psy: 0, fis: 0, scout: 0 }, fac: { house: 1, cont: 0, shop: 0, acad: 0, arena: 0 }, cash: 0, loan: 0, fin: [], bal: [], conf: 60, obj: null, tr: { fo: 'eq', it: 1 }, tier: [], job: [], youth: [], INT: [], log: [], news: [], tick: 0, sm: 1, patch: 1, wk: 0, pastW: [], C: {}, champs: [], orig: o.orig ? 1 : 0, soc: { p: [], mood: 60 }, pr: {}, ow: {}, mem: [], eq: 1, dif: o.dif ?? 1, freeCo: FREECO.map(c => ({ n: c.slice(0, -1), lv: +c.slice(-1), rl: 1 })) }; setMode(G.orig);
   used = new Set(); TI = G.T;
   for (const l of LEAGUES) {
     const ids = [];
@@ -168,7 +168,7 @@ function aiMarket(force) {
 const shopK = l => .95 * Math.pow(l, .75), facCost = l => [25, 60, 150, 400, 1000][l], staffWage = l => [0, .5, 1.1, 2.4, 5, 10][l], facUp = l => .3 * Math.pow(l, 1.6);
 function forecast() {
   const T = G.T[G.my], t1 = tierOf(T) === 1; const o = {}; o['Reparto de la liga'] = t1 ? 18 : 1.7; o.Patrocinios = r1(sum(G.sp.map(c => c.w))); o.Merchandising = r1(T.f * .003 * (1 + shopK(G.fac.shop)) * (T.f > 1500 ? .7 : 1) + .05); if (G.fac.cont) o['Streaming y contenido'] = r1(.06 * Math.pow(G.fac.cont, .75) * Math.pow(T.f, .62));
-  o.Sueldos = -r1(sum(RO[G.my].map(p => p.s)) / YW); o['Cuerpo técnico'] = -r1(sum(Object.values(G.staff).map(stW)) + stW(T.co?.lv || 0)); o.Instalaciones = -r1(sum(Object.values(G.fac).map(facW))); o.Funcionamiento = -r1((t1 ? 4 : .5) + T.f * .012); if (G.loan) o['Cuota del préstamo'] = -r1(G.loan * .03); if (G.acad?.b) o['Filial'] = -G.acad.b; if (G.debt?.length) o['Plazos de fichajes'] = r1(sum(G.debt.map(d => d.k))); if (G.eq < 1) { const n = sum(Object.values(o)); if (n > 0) o['Parte de los socios'] = -r1(n * (1 - G.eq)) } return o;
+  o.Sueldos = -r1(sum(RO[G.my].map(p => p.s)) / YW); o['Cuerpo técnico'] = -r1(sum(Object.values(G.staff).map(stW)) + stW(T.co?.lv || 0)); o.Instalaciones = -r1(sum(Object.values(G.fac).map(facW))); o.Funcionamiento = -r1((t1 ? 4 : .5) + T.f * .012); if (G.loan) o['Cuota del préstamo'] = -r1(G.loan * .03); { const c = lgCost(); if (c > 0) o.Idiomas = -c } if (G.acad?.b) o['Filial'] = -G.acad.b; if (G.debt?.length) o['Plazos de fichajes'] = r1(sum(G.debt.map(d => d.k))); if (G.eq < 1) { const n = sum(Object.values(o)); if (n > 0) o['Parte de los socios'] = -r1(n * (1 - G.eq)) } return o;
 }
 function endWeek() {
   const c = cur(); G.slot = 0; G.wk++; G.fin.unshift({ y: G.year, s: G.step, d: {}, c: 0 }); G.fin.length = Math.min(60, G.fin.length);
@@ -217,7 +217,7 @@ const ACT = {
   ev([e, o]) { const E = EVS[e].o[o]; return E[1]() },
   job() { return '' }
 };
-function jobOffers(n) { if (rnd() > .75 && n < 2) return; const me = presT(G.my), C = G.T.filter(t => t.i !== G.my && presT(t.i) <= G.mgr.rep + 4 && presT(t.i) > me + 1 && !(tierOf(t) === 2 && tierOf(G.T[G.my]) === 1)).sort((a, b) => presT(b.i) - presT(a.i)).slice(0, 14); for (const t of shuf(C).slice(0, n)) { if (G.job.some(j => j.t === t.i)) continue; G.job.push({ t: t.i, d: 6 }); mail(`${t.n} te quiere de entrenador`, `Compite en ${LI[t.l].n}, con ${Math.round(t.f).toLocaleString('es-ES')} mil aficionados y un nivel medio de ${presT(t.i)}. Si aceptas, dejas ${G.T[G.my].n}.`, [['Hablar con ellos', 'job', [t.i]], ['Me quedo', 'no', [-1]]], 'job') } }
+function jobOffers(n) { if (rnd() > .75 && n < 2) return; const me = presT(G.my), C = G.T.filter(t => t.i !== G.my && presT(t.i) <= G.mgr.rep + 4 && presT(t.i) > me + 1 && !(tierOf(t) === 2 && tierOf(G.T[G.my]) === 1)).sort((a, b) => presT(b.i) - presT(a.i)).slice(0, 14); for (const t of shuf(C).filter(t => rnd() < lgMg(t)).slice(0, n)) { if (G.job.some(j => j.t === t.i)) continue; G.job.push({ t: t.i, d: 6 }); mail(`${t.n} te quiere de entrenador`, `Compite en ${LI[t.l].n}, con ${Math.round(t.f).toLocaleString('es-ES')} mil aficionados y un nivel medio de ${presT(t.i)}. ${lgMt(t)} Si aceptas, dejas ${G.T[G.my].n}.`, [['Hablar con ellos', 'job', [t.i]], ['Me quedo', 'no', [-1]]], 'job') } }
 function fallback() { return G.T.filter(t => t.i !== G.my && tierOf(t) === 2 && presT(t.i) < G.mgr.rep).sort(() => rnd() - .5).slice(0, 4) }
 // ---------- Sucesos ----------
 const RP = () => pick(RO[G.my]); let EP = null;

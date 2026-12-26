@@ -13,7 +13,7 @@ function openWin(big) {
 const poorT = T => T.f < 500 || tierOf(T) === 2, rkOf = T => { const r = G.L[T.l].rk || [], i = r.indexOf(T.i); return i < 0 || r.length < 2 ? .5 : i / (r.length - 1) };
 function mvTo(p, t, y, f, k) { const a = p.t; if (a >= 0) RO[a] = RO[a].filter(q => q !== p); mvF = [f, k]; sign(p, t, y); p.s = r1(salOf(ov(p)) * lgMul(G.T[t]) * (.92 + rnd() * .2)); p.mw = G.wnd; RO[t].push(p); if (a >= 0) delete SV[a]; delete SV[t] }
 function outP(p) { const a = p.t; RO[a] = RO[a].filter(q => q !== p); mvLog(p, a, -1); p.t = -1; delete SV[a] }
-const likes = (p, T) => { const F = p.t >= 0 ? G.T[p.t] : null, on = F && lineup(p.t)[p.r] === p; if (!F) return 8 - Math.max(0, ov(p) - str(T.i)) * 1.5; return (str(T.i) - str(F.i)) * 1.1 + (tierOf(T) - tierOf(F)) * -9 + (T.f > F.f ? 1.5 : -1) + (on ? 0 : 6) + (p.g === natReg(F) && p.g !== natReg(T) ? -3 : 0) + (p.c <= G.year ? 3 : 0) };
+const likes = (p, T) => { const F = p.t >= 0 ? G.T[p.t] : null, on = F && lineup(p.t)[p.r] === p; if (!F) return 8 - Math.max(0, ov(p) - str(T.i)) * 1.5; return (str(T.i) - str(F.i)) * 1.1 + (tierOf(T) - tierOf(F)) * -9 + (T.f > F.f ? 1.5 : -1) + (on ? 0 : 6) + (p.g === natReg(F) && p.g !== natReg(T) ? -3 : 0) + (p.c <= G.year ? 3 : 0) - ((idOf(p)[lgT(T)] || 0) < 28 ? 3.5 : 0) };
 // Traspaso entre clubes de la IA. Devuelve si se ha hecho
 function trade(p, T) {
   const F = p.t >= 0 ? G.T[p.t] : null, c = lineup(T.i)[p.r], v = value(p), cla = F && p.cl > 1 && p.cl < v * 1.2 && T.bu >= p.cl, fee = !F ? 0 : cla ? p.cl : Math.round(v * (.8 + rnd() * .45)); if (fee > T.bu) return 0; T.bu -= fee; if (F) F.bu = (F.bu || 0) + Math.round(fee * .8);

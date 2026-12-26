@@ -187,7 +187,7 @@ const A = {
   play: startMatch, mback() { MS = null; render() }, draft: toDraft, simS() { finish(1) }, autoD: autoDraft, dsel(c) { MS.sel = MS.sel === +c ? null : +c; AU.play('tap'); reD() }, drf(r) { MS.rf = r; reD() }, dlock() { if (isMe() && MS.sel != null) { putD(MS.sel); turnD() } }, dsw(r) { const M = MS; r = +r; if (M.sw == null) M.sw = r; else { [M.da[r], M.da[M.sw]] = [M.da[M.sw], M.da[r]]; M.sw = null } render(1) }, kick,
   spd(k) { SET.speed = +k; saveSet(); document.querySelectorAll('.spd [data-a=spd]').forEach(b => b.classList.toggle('on', b.dataset.x === k)) }, pau() { paused ^= 1; const b = $('[data-a=pau]'); if (b) b.textContent = paused ? 'Seguir' : 'Pausa' }, skip: skipG, call(k) { const M = MS; if (!M.call) return; const e = callRes(M.g, M.call, +k); M.sh.push(e); feed(e); M.call = 0; callDraw(); hud(); AU.play(e.s ? 'bad' : 'ok') }, next() { MS.n++; toDraft() }, fin() { finish(0) }, finq() { finish(1) }
 };
-Object.assign(A, AX, AX3, AX4, AX5);
+Object.assign(A, AX, AX3, AX4, AX5, AX6);
 // limpia una partida importada: solo datos simples y colores válidos
 function cleanS(s) { const hex = c => /^#[0-9a-f]{3,6}$/i.test(c) ? c : '#888888'; for (const t of s.T) { t.c1 = hex(t.c1); t.c2 = hex(t.c2); if (t.cr) t.cr = { sy: SYM[t.cr.sy] ? t.cr.sy : 'lobo', sh: clamp(t.cr.sh | 0, 0, 5), c1: hex(t.cr.c1), c2: hex(t.cr.c2), st: t.cr.st | 0 } } const w = o => { for (const k in o) { const v = o[k]; if (typeof v === 'string') o[k] = v.replace(/[<>]/g, ''); else if (v && typeof v === 'object') w(v) } }; w(s); return s }
 function sayF(f, t, tn) {

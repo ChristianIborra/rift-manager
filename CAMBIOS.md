@@ -1,5 +1,21 @@
 # Cambios
 
+## 2.4.0
+
+- Draft con aspecto de retransmisión: paneles con splash art, baneos, campeones gastados en la serie por posición y grada al terminar.
+- Primera selección: se elige lado o turno, y el rival se queda con la otra opción.
+- Fearless más visible, con consejos para guardar campeones. El repertorio de cada jugador cuenta también en los partidos simulados.
+- Nota del draft con cuatro apartados, mejor elección, la más floja y una alternativa.
+- Mercado para todos los clubes: final de temporada y una semana entre splits. Cerrado durante splits y torneos. Traspasos, cláusulas, intercambios, rumores y balance.
+- Competiciones: cuadro nuevo con líneas, fase de liga, historial por temporada y premios.
+- Ficha de cada club, con buscador.
+- Redes sociales nuevas, con hilos, tendencias, rumores y menciones.
+- Los sucesos del vestuario encajan con los últimos resultados.
+- Pantalla de campeones, música para cada cinemática, premios, primas a la plantilla y MVP de la final.
+- Quinteto ideal de la fase de liga y MVP de la temporada de tu liga.
+- Los logos de competición oscuros se ven en blanco o sobre una placa clara.
+- Corregido: «Avanzar semana» ya no simula un partido tuyo a mitad de semana. Los títulos que faltaban en la vitrina se recuperan al cargar.
+
 ## 2.3.0
 
 - Partida en vivo: la página ya no se desplaza, las barras de vida suben y bajan de verdad y las decisiones salen de lo que pasa en el mapa.

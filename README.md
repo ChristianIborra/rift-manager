@@ -40,6 +40,10 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/charlas.js` | Agentes, cláusulas, buzón y entrevista previa |
 | `juego/evento.js` | Roadtrips |
 | `juego/cine.js` | Cabecera de partido y cinemáticas |
+| `juego/mercado.js` | Mercado de los clubes, premios, MVP y archivo de temporadas |
+| `juego/redes.js` | Sucesos y publicaciones de las redes |
+| `juego/clubes.js` | Cuadros, competiciones, fichas de club, redes y celebraciones |
+| `juego/emision.js` | Pantalla del draft |
 | `juego/ui.js`, `ui2.js`, `sound.js` | Pantallas, partido en vivo y sonido |
 | `escritorio/` | Ventana de Windows, icono y fuentes |
 | `herramientas/` | Scripts para crear el programa |

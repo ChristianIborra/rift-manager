@@ -1,13 +1,14 @@
 {
-  "version": "2.3.0",
+  "version": "2.4.0",
   "programa": 1,
   "novedades": [
-    "Cinemáticas para roadtrips, derbis, finales, títulos y derrotas, con vitrina para volver a verlas.",
-    "Informe del rival, sugerencias de draft según tu cuerpo técnico y resumen claro del draft.",
-    "Decisiones de partida ligadas a lo que está pasando y barras de vida de verdad.",
-    "Parche nuevo cada 4 jornadas y campeón de la semana en Entreno.",
-    "Roadtrips completos: partido, ciudad, pabellón, entradas, extras e imprevistos.",
-    "Cláusulas de rescisión, negociaciones con enfado y agentes que entienden lo que escribes.",
-    "Buzón con filtros, avisos de patrocinio y peticiones de sueldo."
+    "Draft con aspecto de retransmisión: splash arts, primera selección, campeones gastados en la serie y nota de tu draft.",
+    "Mercado para todos los clubes, con ventanas, rumores y movimientos. Cerrado durante splits y torneos.",
+    "Competiciones con cuadro nuevo, fase de liga e historial de temporadas.",
+    "Ficha de cada club: plantilla, cuerpo técnico, palmarés, partidos y economía.",
+    "Redes sociales nuevas, con tuits que hablan de lo que pasa en tu partida.",
+    "Los títulos se celebran siempre: pantalla de campeones, música propia, premios, primas y MVP de la final.",
+    "Quinteto ideal de cada split y MVP de la temporada de tu liga.",
+    "Corregido: avanzar semana ya no juega sola una final a mitad de semana."
   ]
 }

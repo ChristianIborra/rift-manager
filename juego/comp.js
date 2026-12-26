@@ -1,12 +1,14 @@
 // Competiciones: calendario, fases (liguilla, suiza, cuadros) y formato de cada liga
-const WEEKS = [['sp', 1, 9], ['in', 1, 3], ['sp', 2, 10], ['in', 2, 4], ['sp', 3, 10], ['in', 3, 5], ['pro', 0, 1], ['off', 0, 4]];
+const WEEKS = [['sp', 1, 9], ['in', 1, 3], ['mk', 2, 1], ['sp', 2, 10], ['in', 2, 4], ['mk', 3, 1], ['sp', 3, 10], ['in', 3, 5], ['pro', 0, 1], ['off', 0, 4]];
 const CAL = WEEKS.flatMap(([k, s, W]) => Array.from({ length: W }, (_, w) => ({ k, s, w, W })));
+const CAL0 = CAL.filter(c => c.k !== 'mk'); // calendario anterior a las ventanas entre splits
 const YW = CAL.length, SPN = ['', 'invierno', 'primavera', 'verano'];
 const cur = () => CAL[G.step];
 const INN = () => ['', `${TN.FS} y ${TN.EM}`, `${TN.MSI} y ${TN.EM}`, `${TN.WO} y ${TN.EM}`];
 const TN = { FS: 'First Stand', MSI: 'MSI', WO: 'Worlds', EM: 'EMEA Masters' };
-function stepName(st = cur()) { return st.k === 'sp' ? `Split de ${SPN[st.s]}, sem. ${st.w + 1}` : st.k === 'in' ? INN()[st.s] : st.k === 'pro' ? 'Promoción de equipos invitados' : 'Pretemporada' }
-const winOpen = () => { const c = cur(); return c.k !== 'sp' || c.w === 0 };
+function stepName(st = cur()) { return st.k === 'sp' ? `Split de ${SPN[st.s]}, sem. ${st.w + 1}` : st.k === 'in' ? INN()[st.s] : st.k === 'mk' ? `Mercado de ${SPN[st.s]}` : st.k === 'pro' ? 'Promoción de equipos invitados' : 'Pretemporada' }
+// Durante los splits y los torneos no se compra ni se vende
+const winOpen = () => ['mk', 'pro', 'off'].includes(cur().k);
 // Cuadros. S = cabeza de serie, W/L = ganador/perdedor del partido n; o = orden final
 const BR = {
   de8: { r: [['S1 S8', 'S4 S5', 'S2 S7', 'S3 S6'], ['W1 W2', 'W3 W4', 'L1 L2', 'L3 L4'], ['W7 L6', 'W8 L5'], ['W5 W6', 'W9 W10'], ['W12 L11'], ['W11 W13']], o: 'W14 L14 L13 L12 L9 L10 L7 L8', l: ['Cuartos (ganadores)', 'Semifinales y ronda 1 de perdedores', 'Ronda 2 de perdedores', 'Final de ganadores', 'Final de perdedores', 'Gran final'] },
@@ -60,7 +62,7 @@ const compName = C => C.nm;
 // Orden de una tabla: series, diferencia de mapas y nivel
 const byTb = tb => (a, b) => tb[b][0] - tb[a][0] || (tb[b][2] - tb[b][3]) - (tb[a][2] - tb[a][3]) || tb[b][2] - tb[a][2] || a - b;
 function mkComp(id, f, s, ids, from, to, x = {}) {
-  const C = { id, f, s, ids, from, to, st: [], r: 0, res: [], done: 0, big: 0, nm: id, ...x }, D = defOf(C); C.R = D.map(d => d.R || (d.gr ? rrLen(ids.length, d.legs) : 0)); C.T = sum(C.R); beginStage(C); G.C[id] = C; return C;
+  const C = { id, f, s, ids, y: G.year, s0: cur().s, from, to, st: [], r: 0, res: [], done: 0, big: 0, nm: id, ...x }, D = defOf(C); C.R = D.map(d => d.R || (d.gr ? rrLen(ids.length, d.legs) : 0)); C.T = sum(C.R); beginStage(C); G.C[id] = C; return C;
 }
 const rrLen = (n, legs) => (n % 2 ? n : n - 1) * (n > 9 ? 1 : legs);
 function ctx(C) { const o = C.st.map(s => s.out), last = C.st.at(-1); const x = { ids: C.ids, prev: C.prev, pi: C.pi, dir: C.dir, o, g: C.st.filter(s => s.go).at(-1)?.go }; if (C.f === 'LCK' && C.s === 1 && C.st[0]?.go) { const [a, b] = C.st[0].go, w = q => sum(q.map(t => C.st[0].tb[t][0])); x.wl = w(a) >= w(b) ? [a, b] : [b, a] } return x }
@@ -92,6 +94,7 @@ function compNext(C) {
   if (S.k === 'rr') { S.go = S.gr.map(g => g.slice().sort(byTb(S.tb))); S.out = S.go.length === 1 ? S.go[0] : S.gr.flat().sort(byTb(S.tb)); if (S.go.length > 1 && (C.f === 'LPL' || C.f === 'LCK' && C.s === 3)) S.out = S.go.flat() }
   else if (S.k === 'sw') S.out = S.sd.slice().sort((a, b) => S.tb[b][0] - S.tb[a][0] || S.tb[a][1] - S.tb[b][1] || byTb(S.tb)(a, b));
   else { S.go = S.b.map(b => BR[S.t].o.split(' ').map(t => tok(b, t))); S.out = S.go.length === 1 ? S.go[0] : S.go[0].flatMap((_, i) => S.go.map(g => g[i])); if (S.go.length === 1) delete S.go }
+  if (C.st.length === 1 && S.k !== 'br' && C.lg && C.lg === G.T[G.my].l) bestFive(C);
   if (C.st.length < defOf(C).length) beginStage(C); else { C.done = 1; const f = []; for (let i = C.st.length - 1; i >= 0; i--) for (const t of C.st[i].out) if (!f.includes(t)) f.push(t); for (const t of C.ids || []) if (!f.includes(t)) f.push(t); C.rk = f; compDone(C) }
 }
 const inPhase = C => C.ph === cur().k + cur().s, now = () => cur().w * 3 + G.slot;
@@ -133,13 +136,14 @@ function startPro() { // solo se juegan la plaza los equipos invitados de LCS y 
 }
 // Al terminar cualquier competición
 function compDone(C) {
+  finMvp(C); const F0 = G.T[G.my].f; arcPut(C); if (C.lg && C.lg === G.T[G.my].l && C.s === 3) seasonMvp(C);
   const w = C.rk[0], me = C.rk.indexOf(G.my), T1 = C.big || C.lg && LI[C.lg].tier === 1; if (T1 || C.id === 'EM') { news(`${G.T[w].n} gana ${C.nm}`); G.champs.unshift([G.year, C.nm, w]); G.champs.length = Math.min(60, G.champs.length) }
   if (T1 || C.id === 'EM' || w === G.my) for (const p of lineup(w)) if (p) (p.pal = p.pal || []).push([G.year, C.nm, G.T[w].t]);
   if (C.lg) { const L = G.L[C.lg]; L.rk = C.rk; L.rkReg = C.st[0].out; L.ptb = C.st[0].tb; if (C.lg !== 'LCP') C.rk.forEach((t, i) => L.pts[t] = r1((L.pts[t] || 0) + ([10, 7, 5, 4, 3, 2, 1][i] || 0) * [0, 1, 1.5, 2][C.s])) }
   if (C.id === 'FS') G.fsw = lgOf(w); if (C.id === 'MSI') { const a = lgOf(w), b = C.rk.map(lgOf).find(l => l !== a); G.msiR = [a, b] }
   if (C.pz) C.rk.slice(0, 4).forEach((x, i) => fanUp(G.T[x], [1.12, 1.07, 1.04, 1.04][i])); if (C.up) return proDone(C); if (me < 0) return;
-  const main = C.lg === G.T[G.my].l, t1 = tierOf(G.T[G.my]) === 1; let pz = C.pz ? Math.round(C.pz * ([1, .5, .27, .27][me] ?? (me < 8 ? .14 : .05))) : [T1 ? 200 : 25, T1 ? 100 : 12, T1 ? 60 : 6, T1 ? 60 : 6][me] || 0; if (pz) pay(pz, 'Premios');
-  G.mgr.hist.unshift([G.year, C.nm, me === 0 ? 'Campeón' : `${me + 1}.º`, G.T[G.my].t]); if (me === 0) { G.mgr.tit.push([G.year, C.nm]); fanUp(G.T[G.my], 1.12); addRep(C.id === 'WO' ? 6 : C.pz ? 4 : 1.8); post('win', C.nm) }
+  const main = C.lg === G.T[G.my].l, t1 = tierOf(G.T[G.my]) === 1; let pz = purseOf(C, me), ex = 0; if (pz) pay(pz, 'Premios');
+  G.mgr.hist.unshift([G.year, C.nm, me === 0 ? 'Campeón' : `${me + 1}.º`, G.T[G.my].t]); if (me === 0) { G.mgr.tit.push([G.year, C.nm]); fanUp(G.T[G.my], 1.12); addRep(C.id === 'WO' ? 6 : C.pz ? 4 : 1.8); post('win', C.nm); for (const c of G.sp) if (c.ti) { pay(c.ti, 'Patrocinios'); ex += c.ti } titleRec(C, pz, ex, F0) } else if (G.bon?.c === C.id) G.bon = null;
   const ok = !main || me + 1 <= G.obj.pos; if (main) G.conf = clamp(G.conf + (ok ? 14 + (me === 0 ? 10 : 0) : -14 - (me + 1 - G.obj.pos) * 3), 0, 100); else if (me < 4) G.conf = clamp(G.conf + 12, 0, 100);
   for (const c of G.sp) if ((c.g[0] === 'pos' && main && me + 1 <= c.g[1]) || (c.g[0] === 'int' && C.pz)) { pay(c.bo, 'Patrocinios'); mail(`${c.n} paga su bonus`, `Objetivo cumplido (${goalTxt(c.g)}): ${eur(c.bo)}.`) }
   mail(me === 0 ? `Campeones: ${C.nm}` : `${me + 1}.º en ${C.nm}`, `${main ? (ok ? 'Objetivo cumplido' : 'Objetivo no cumplido') + ': ' + objTxt() + '. ' : ''}${pz ? `Premio: ${eur(pz)}. ` : ''}La clasificación final cuenta los playoffs.`); jobOffers(ok ? 2 : 1); G.press = me === 0 ? 'title' : me > G.obj.pos ? 'fail' : G.press;

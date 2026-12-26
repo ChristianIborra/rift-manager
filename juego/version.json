@@ -1,10 +1,14 @@
 {
-  "version": "2.9.0",
-  "programa": 1,
+  "version": "2.10.0",
+  "programa": 2,
   "novedades": [
-    "Las 40 ciudades de las cinemáticas tienen su mapa real: calles, edificios, parques, ríos y costa. Los datos son de OpenStreetMap.",
-    "Los monumentos están colocados en su sitio, y se ven los puentes, el puerto o la playa de verdad.",
-    "La bandera del país sale junto al nombre de cada ciudad y ondea en las calles. En Barcelona, la catalana.",
-    "Sídney estrena su Ópera junto al puente de la bahía."
+    "Prepara hasta tres composiciones en Entreno, practícalas cada semana y el draft te guía para sacarlas.",
+    "Elige el plan de partida por fases antes de jugar y entrénalo. Al acabar, el juego te dice si se cumplió.",
+    "Los rivales también preparan sus composiciones: salen en su informe.",
+    "Llega el Dragón Anciano después del alma, y puede decidir la partida.",
+    "En el vestuario, lo que puedes decir cambia según el mapa que acabáis de jugar y cómo va la serie.",
+    "Calendario del año en Competiciones: resultados, próximos partidos y fechas de playoffs.",
+    "Cinemática de victoria al ganar un roadtrip, con vuestra ciudad de noche y fuegos artificiales.",
+    "Tus imágenes se guardan en la carpeta «imagenes», junto al juego. Las que tenías se copian solas."
   ]
 }

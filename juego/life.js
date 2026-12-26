@@ -5,7 +5,7 @@ const ownerName = () => pick(OWN1) + ' ' + pick(OWN2);
 const PEAK = [22, 21, 28, 25, 28, 30], TRN = { lan: 0, mec: 1, mac: 2, tf: 3 };
 function agePl(p, yr, k = 1) { const gap = Math.max(0, p.pt - ov(p)); for (let i = 0; i < 6; i++) { const d = p.a - PEAK[i]; let g = d < 0 ? gap * (.16 + rnd() * .3) * k * (d < -4 ? 1.2 : 1) : d < 2 ? gap * .12 * rnd() * k : -(d - 1) * (.18 + rnd() * .32) * (i > 3 ? .4 : 1); p.o[i] = r2(clamp(p.o[i] + g * yr, 30, 99)) } if (rnd() < .06 * yr && p.a > 20) p.pt = clamp(p.pt + ri(-3, 3), Math.ceil(ov(p)), 98) }
 function train() {
-  const t = G.tr, I = [.55, 1, 1.4][t.it], ho = 1 + G.fac.house * .09 + (G.T[G.my].co?.lv || 0) * .1, A = acadOf(G.T[G.my]); const one = (p, k, on) => {
+  plWeek(); const t = G.tr, I = [.55, 1, 1.4][t.it] * (G.prac.k ? .86 : 1), ho = 1 + G.fac.house * .09 + (G.T[G.my].co?.lv || 0) * .1, A = acadOf(G.T[G.my]); const one = (p, k, on) => {
     const gap = Math.max(0, p.pt - ov(p)), en = clamp(.7 + (p.m - 40) / 120 + p.fm * .06 + ((p.lvR || 0) > ov(p) ? .12 : 0) - Math.max(0, p.f - 50) / 90, .3, 1.5) * (p.inj ? .2 : 1);
     for (let i = 0; i < 6; i++) { const d = p.a - PEAK[i], fo = t.fo in TRN ? (TRN[t.fo] === i ? 2.5 : .5) : t.fo === 'eq' ? 1 : .35; let g = d < 2 ? .0125 * gap * (d < 0 ? 1.15 : .45) * ho * I * on * en * fo * k * (.5 + rnd()) : -.0055 * (d - 1) * (i > 3 ? .4 : 1) * (1 - G.staff.fis * .07) * (.4 + rnd() * 1.2) * (TRN[t.fo] === i ? .4 : 1); p.o[i] = r2(clamp(p.o[i] + g, 30, 99)) }
   };

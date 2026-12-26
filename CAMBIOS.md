@@ -1,5 +1,16 @@
 # Cambios
 
+## 2.10.0
+
+- **Composiciones** (`planes.js`): hasta tres, con su plan. Se practican por semanas y el dominio sube, o baja si cambia un titular, si un parche toca a sus campeones o si no se usan. El draft guía para completarlas y propone recambios. Los rivales preparan las suyas.
+- **Plan de partida por fases**: primeros minutos, mitad y partida larga. Se elige antes de jugar o entre mapas y se entrena. Un plan sin trabajar deja dudas. El resumen dice si se cumplió.
+- **Dragón Anciano**: sale seis minutos después del alma y vuelve cada seis. Durante tres minutos da ventaja en peleas y al cerrar la partida.
+- **Vestuario**: unas setenta frases que dependen del último mapa y del marcador. Repetir el mismo tono en una serie pierde efecto.
+- **Calendario** (`calendario.js`) en Competiciones, con resultados, próximos partidos y fechas de eliminatorias.
+- **Victoria en un roadtrip**: cinemática nueva en 3D, y otra dibujada si no hay 3D.
+- **Imágenes junto al juego**: el programa de Windows las guarda en `imagenes`, al lado del .exe, también las que se arrastran. Copia las que hubiera en Documentos o en la carpeta anterior, sin borrarlas. Si no puede escribir ahí, sigue usando Documentos.
+- El programa cambia (`programa` 2): esta versión necesita descargar el zip.
+
 ## 2.9.0
 
 - **Ciudades reales** (`juego/mapas.js`, `cine3d/real.js`): calles, edificios, parques, agua y puentes de las 40 ciudades, con datos de OpenStreetMap. Si el mapa no trae la altura de un edificio, se estima. Donde faltan edificios se completan con otros inventados. Los monumentos siguen siendo modelos propios.

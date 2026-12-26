@@ -33,6 +33,8 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 |---|---|
 | `juego/data.js`, `champs.js` | Ligas, equipos, jugadores y campeones |
 | `juego/kits.js` | Habilidades, roles, dificultad y sinergias de los campeones |
+| `juego/planes.js` | Plan de partida por fases y composiciones entrenadas |
+| `juego/calendario.js` | Calendario de partidos |
 | `juego/serie.js` | Repetición, vestuario entre mapas, estudio del rival y narrador |
 | `juego/vitrina.js` | Camiseta, sala de trofeos, situaciones y comparar |
 | `juego/ayuda.js` | Ayuda al pasar el ratón y copias por temporada |
@@ -61,7 +63,7 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 
 ## Imágenes
 
-El repositorio no incluye retratos, logos ni mapas oficiales. Cada jugador puede arrastrar los suyos a la ventana del juego. También puede dejarlos en `Documentos\Rift Manager\imagenes`.
+El repositorio no incluye retratos, logos ni mapas oficiales. Cada jugador puede arrastrar los suyos a la ventana del juego. El programa de Windows los guarda en la carpeta `imagenes`, junto a `Rift Manager.exe`, y también lee los que dejes ahí.
 
 ## Aviso
 

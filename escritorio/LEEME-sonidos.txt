@@ -1,0 +1,28 @@
+TUS SONIDOS
+
+Deja aqui tus archivos (mp3, ogg, wav, m4a o flac) con uno de estos nombres y el juego los usara en vez de los suyos.
+Se cargan al abrir el juego. Tambien puedes pulsar "Volver a leerla" en Ajustes.
+
+GRADA
+  aplausos    al ganar una serie
+  ovacion     titulos, roadtrips ganados, alma y Anciano
+  subidon     Baron
+  grito       bajas importantes
+  murmullo    fondo del partido (se repite)
+  decepcion   cuando se lo llevan ellos o perdeis
+  palmas      antes de los partidos importantes
+
+PARTIDA
+  tension     antes del Baron, del alma y del Anciano
+  robo        cuando se roba un objetivo
+  impacto     golpes y choque de escudos
+  fuegos      fuegos artificiales
+
+SOLO SI LOS PONES TU (el juego no trae ninguno)
+  baron, dragon, alma, anciano, torre, baja, nexo
+
+MUSICA (se repite)
+  musica-menu, musica-club, musica-draft, musica-partida, musica-final, musica-victoria, musica-derrota
+
+Ejemplo: baron.mp3
+Si pasas la carpeta del juego a otra persona, tus sonidos van dentro.

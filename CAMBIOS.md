@@ -1,5 +1,16 @@
 # Cambios
 
+## 2.11.0
+
+- **Barón, alma y Dragón Anciano** (`momentos.js`): cuenta atrás con la cámara en el foso, momento de retransmisión que se puede saltar y desactivar, auras en el mapa y tiempo restante en el marcador.
+- **Robos** de objetivos por el jungla. Cuentan para el mejor jugador, los récords, dos logros, las redes, la prensa y el vestuario.
+- **Almas distintas**: infernal, montaña, océano, nubes, hextech y quimtech ayudan cada una en algo. En la simulación, el equipo con alma gana entre el 75 y el 80 % de las partidas con cualquiera de ellas.
+- **Tiempos del juego actual**: primer dragón a los 5:00 y cada 5; Anciano 6 minutos después del alma y cada 6; larvas a los 8:00, Heraldo a los 15:00 y Barón a los 20:00 y cada 6. Mejora del Barón, 3:00; del Anciano, 2:30. Quien muere la pierde. Los inhibidores vuelven a los 5 minutos y hay que tirarlos otra vez.
+- **Sonidos** (`sonidos.js`): grada, tensión, robo, impacto y fuegos artificiales. Hechos con IA (Adobe Firefly y ElevenLabs).
+- **Mapa**: campamentos que se limpian y vuelven, torres según su estado, inhibidores y Nexos. Dibujos propios, que se cambian arrastrando iconos con el nombre de CommunityDragon.
+- **Carpeta `sonidos`** junto al .exe para sustituir los sonidos y poner música.
+- El programa cambia (`programa` 3): esta versión necesita descargar el zip.
+
 ## 2.10.0
 
 - **Composiciones** (`planes.js`): hasta tres, con su plan. Se practican por semanas y el dominio sube, o baja si cambia un titular, si un parche toca a sus campeones o si no se usan. El draft guía para completarlas y propone recambios. Los rivales preparan las suyas.

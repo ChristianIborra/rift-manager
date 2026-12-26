@@ -31,7 +31,7 @@ const lgMul = t => { const l = t && LI[t.l]; return l ? ({ LPL: 1.25, LCS: 1.3, 
 function mkP(r, o, g, a, t, name) {
   const base = Array.from({ length: 6 }, () => o + nrm() * 3.2);
   const p = { i: G.nid++, n: name || nick(g), r, a, g, t, o: base.map(x => clamp(x, 35, 99)), pt: 0, m: 70, f: 20, fm: 0, s: 0, c: G.year + ri(0, 2), ch: [], st: [0, 0, 0, 0, 0, 0], ls: 0, tr: ri(0, 5), wa: ri(0, 3) };
-  p.ct = name ? (CTY[name] || (t >= 0 && !'E'.includes(g) && LCT[TI[t].l] && g === LI[TI[t].l].reg && ['KR', 'CN'].includes(LCT[TI[t].l]) ? LCT[TI[t].l] : '')) : pick((t >= 0 && g === LI[TI[t].l].reg ? LCT[TI[t].l] : RCT[g]).split(' ')); if (name && PAL[name]) p.pal = PAL[name].map(([y, n]) => [y, n, '']);
+  p.ct = name ? (CTY[name] || (t >= 0 && !'E'.includes(g) && LCT[TI[t].l] && g === LI[TI[t].l].reg && ['KR', 'CN'].includes(LCT[TI[t].l]) ? LCT[TI[t].l] : '')) : pick((t >= 0 && g === LI[TI[t].l].reg ? LCT[TI[t].l] : RCT[g]).split(' ')); if (name && PAL[name]) p.pal = PAL[name].map(e => [...e]);
   const d = o - ov(p); for (let i = 0; i < 4; i++) p.o[i] = clamp(p.o[i] + d, 30, 99);
   p.o = p.o.map(r1);
   p.pt = Math.round(clamp(ov(p) + Math.max(0, (24 - a)) * (.5 + rnd() * 1.7) + rnd() * 1.5, o, 98));
@@ -81,7 +81,7 @@ function newWorld(o) {
       for (let r = 0; r < 5; r++) {
         const m = rs[r] && rs[r].match(/^(.*?)\s?(\d\d)([a-z]?)$/); let nm = m && m[1] !== '?' && !o.orig ? m[1] : null; let xk = 0; if (!nm && X[r] && X[r] !== '?') { nm = X[r].replace(/~k$/, () => (xk = 1, '')); if (used.has(nm.toLowerCase())) nm = null } if (nm) used.add(nm.toLowerCase());
         const ovr = m ? +m[2] : Math.round(base + nrm() * 2), g = xk ? 'K' : nm && !m?.[3] ? l.reg : m && m[3] ? m[3].toUpperCase() : (!m && rnd() < .12 ? pick('KCENBP') : l.reg);
-        mkP(r, ovr, g, nm && AGES[nm] || (ovr > 84 ? ri(20, 25) : l.tier === 1 ? ri(19, 24) : ri(17, 24)), id, nm).rl = nm ? 1 : 0;
+        mkP(r, ovr, g, nm && (AGES[nm] || ageGuess(nm, l)) || (ovr > 84 ? ri(20, 25) : l.tier === 1 ? ri(19, 24) : ri(17, 24)), id, nm).rl = nm ? 1 : 0;
       }
       if (rnd() < .45) mkP(ri(0, 4), Math.round((l.lv - 6) + nrm() * 2), l.reg, ri(17, 21), id);
     });
@@ -89,7 +89,7 @@ function newWorld(o) {
   }
   G.L.LCP = { ids: G.T.filter(t => t.lcp).map(t => t.i), pts: {} }; if (o.orig) origTeams(); else FREE_REAL.forEach(s => { const [n, r, g, v, a] = s.split('|'); used.add(n.toLowerCase()); mkP(+r, +v, g, +a, -1, n).rl = 1 });
   for (let i = 0; i < 160; i++) mkP(i % 5, Math.round(55 + rnd() * 17), pick('KCEEENBP'), ri(17, 28), -1);
-  idx(); newPatch(1);
+  G.dat = 1; idx(); newPatch(1);
   if (o.mode === 'own') {
     const id = o.over, T = G.T[id]; Object.assign(T, { n: o.team, t: o.tag, c1: o.c1, c2: o.c2, cr: o.cr, im: o.im || null, ac: 0, pt: '', f: { 0: 4, 1: 12, 2: 40 }[o.money], own: 1 });
     G.P = G.P.filter(p => p.t !== id); idx(); const lv = LI[o.league].lv, w = [-5, -4, -3][o.money];
@@ -239,5 +239,5 @@ function doAct(mid, k) { const m = G.inbox.find(x => x.i === mid); if (!m || !m.
 
 // ---------- Guardado ----------
 const dump = () => JSON.stringify(G);
-function restore(s) { G = typeof s === 'string' ? JSON.parse(s) : s; TI = G.T; used = new Set(G.P.map(p => p.n.toLowerCase())); idx(); setMode(G.orig); if (!G.riv) initRiv(); clubLog(); if (!G.own && !G.mgr.ct) G.mgr.ct = ctDef(G.my); initVes(); if (!G.ach) logChk(1); if (!G.clv) initCla(); G.up = G.up || {}; if (!G.cal) { const o = CAL0[G.step]; G.step = Math.max(0, CAL.findIndex(c => c.k === o.k && c.s === o.s && c.w === o.w)); G.cal = 2; for (const C of Object.values(G.C)) { C.y = G.year; C.s0 = cur().s } } G.mv = G.mv || []; fixVit(); if (G.wb == null) budIni(); return G }
+function restore(s) { G = typeof s === 'string' ? JSON.parse(s) : s; TI = G.T; used = new Set(G.P.map(p => p.n.toLowerCase())); idx(); setMode(G.orig); if (!G.riv) initRiv(); clubLog(); if (!G.own && !G.mgr.ct) G.mgr.ct = ctDef(G.my); initVes(); if (!G.ach) logChk(1); if (!G.clv) initCla(); G.up = G.up || {}; if (!G.cal) { const o = CAL0[G.step]; G.step = Math.max(0, CAL.findIndex(c => c.k === o.k && c.s === o.s && c.w === o.w)); G.cal = 2; for (const C of Object.values(G.C)) { C.y = G.year; C.s0 = cur().s } } G.mv = G.mv || []; fixVit(); if (G.wb == null) budIni(); datFix(); return G }
 if (typeof module !== 'undefined') module.exports = {};

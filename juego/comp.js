@@ -143,7 +143,7 @@ function startPro() { // solo se juegan la plaza los equipos invitados de LCS y 
 function compDone(C) {
   finMvp(C); const F0 = G.T[G.my].f; arcPut(C); if (C.lg && C.lg === G.T[G.my].l && C.s === 3) seasonMvp(C);
   const w = C.rk[0], me = C.rk.indexOf(G.my), T1 = C.big || C.lg && LI[C.lg].tier === 1; if (T1 || C.id === 'EM') { news(`${G.T[w].n} gana ${C.nm}`); G.champs.unshift([G.year, C.nm, w]); G.champs.length = Math.min(60, G.champs.length) }
-  if (T1 || C.id === 'EM' || w === G.my) for (const p of lineup(w)) if (p) (p.pal = p.pal || []).push([G.year, C.nm, G.T[w].t]);
+  if (T1 || C.id === 'EM' || w === G.my) for (const p of lineup(w)) if (p) (p.pal = p.pal || []).push([G.year, C.nm, G.T[w].n]);
   if (C.lg) { const L = G.L[C.lg]; L.rk = C.rk; L.rkReg = C.st[0].out; L.ptb = C.st[0].tb; if (C.lg !== 'LCP') C.rk.forEach((t, i) => L.pts[t] = r1((L.pts[t] || 0) + ([10, 7, 5, 4, 3, 2, 1][i] || 0) * [0, 1, 1.5, 2][C.s])) }
   if (C.id === 'FS') G.fsw = lgOf(w); if (C.id === 'MSI') { const a = lgOf(w), b = C.rk.map(lgOf).find(l => l !== a); G.msiR = [a, b] }
   if (C.pz) C.rk.slice(0, 4).forEach((x, i) => fanUp(G.T[x], [1.12, 1.07, 1.04, 1.04][i])); if (C.up) return proDone(C); if (me < 0) return;

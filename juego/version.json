@@ -1,11 +1,11 @@
 {
-  "version": "2.11.1",
+  "version": "2.12.0",
   "programa": 3,
   "novedades": [
-    "Final de partida nuevo: el Nexo estalla en 3D y sus trozos forman tu escudo. La derrota tiene la suya.",
-    "Los finales son un asedio: caen las torres del Nexo, hay una última pelea y los que pierden defienden.",
-    "Desde el minuto 15 los equipos se mueven juntos y solo se separa quien abre el mapa por otra calle.",
-    "Cangrejos del río, y el tipo de cada dragón se sabe desde que sale. Los dos primeros son siempre distintos.",
-    "Arreglado: tu equipo descolocado en las tablas y el campeón que parpadeaba en el draft sin ser el elegido."
+    "Narrador nuevo en español, con voz grabada y más emoción en robos, Barón, Anciano y campeones.",
+    "Dice los nombres: los 251 equipos, los 663 jugadores reales y casi todos los inventados.",
+    "En Ajustes puedes volver a la voz del ordenador. En catalán y en inglés se sigue usando esa.",
+    "Arreglado el MVP de la temporada: la nota se pone igual a todos y ganar cuenta más. Tu temporada en curso se corrige sola.",
+    "Arreglados dos textos que salían sin traducir en inglés y en catalán."
   ]
 }

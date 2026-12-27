@@ -46,10 +46,10 @@ function finDat(M) {
 }
 const finOn = () => SET.fina && SET.anim && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function finC(M) { // solo tras una partida jugada. Si el ordenador no puede con el 3D, dibujada
-  if (!finOn() || !M.g?.end) return; const w = !M.g.w, c = finDat(M), d3 = c3On() && await c3Load(); M.finV = 1; if (!d3) return playC2(w ? 'finG' : 'finP', c, 1);
+  if (!finOn() || !M.g?.end) return; const w = !M.g.w, c = finDat(M), d3 = c3On() && await c3Load(); M.finV = 1; if (!d3) return vzFin(w, !!c.serie, isFin(M.m), 1), playC2(w ? 'finG' : 'finP', c, 1);
   const box = $('#cine'), cv = box.querySelector('canvas:not(.c3d)'); cineOn?.(); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height); box.hidden = false; box.focus(); let cut = 0, stop = null; cineAt = performance.now() - 900; cineK = 'fina'; cineOn = () => { cut = 1; stop?.() }; await c3Q.catch(() => { }); [c.ia, c.ib] = await Promise.all([crCv(c.me).catch(() => c.ia), crCv(c.op).catch(() => c.ib)]);
-  const cierra = () => { AU.corta('cine', .6); box.hidden = true; cineOn = null }; if (cut) return cierra(); AU.corta('cama', .4); AU.baja(w ? 4.8 : 14, .12);
-  const r = await new Promise(ok => { stop = C3D.pon([w ? 'victoria' : 'derrota'], c, { q: SET.q3, caja: box, capa: cv, lista: () => AU.final(w, !!c.serie), fin: () => ok(1), fallo: () => ok(0) }); if (cut) stop() }); if (!r && !cut) { cierra(); return playC2(w ? 'finG' : 'finP', c, 1) } cierra()
+  const cierra = () => { vzStop(); AU.corta('cine', .6); box.hidden = true; cineOn = null }; if (cut) return cierra(); AU.corta('cama', .4); AU.baja(w ? 4.8 : 14, .12);
+  const r = await new Promise(ok => { stop = C3D.pon([w ? 'victoria' : 'derrota'], c, { q: SET.q3, caja: box, capa: cv, lista: () => { AU.final(w, !!c.serie); vzFin(w, !!c.serie, isFin(M.m)) }, fin: () => ok(1), fallo: () => ok(0) }); if (cut) stop() }); if (!r && !cut) { cierra(); return vzFin(w, !!c.serie, isFin(M.m), 1), playC2(w ? 'finG' : 'finP', c, 1) } cierra()
 }
 // ---------- Reproducción ----------
 const ld3 = s => { const o = new Image(); o.src = s; return o };

@@ -37,6 +37,7 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/sonidos.js` | Audios del partido en MP3. Hechos con IA: Adobe Firefly y [ElevenLabs](https://elevenlabs.io) |
 | `juego/planes.js` | Plan de partida por fases y composiciones entrenadas |
 | `juego/calendario.js` | Calendario de partidos |
+| `juego/voz1.js`, `juego/voz2.js` | Voz del narrador en español (frases y equipos, jugadores). Sintética: Piper con el corpus [Sharvard](https://datashare.ed.ac.uk/handle/10283/574), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `juego/serie.js` | Repetición, vestuario entre mapas, estudio del rival y narrador |
 | `juego/vitrina.js` | Camiseta, sala de trofeos, situaciones y comparar |
 | `juego/ayuda.js` | Ayuda al pasar el ratón y copias por temporada |

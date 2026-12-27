@@ -1344,6 +1344,8 @@ window.TEXTOS = [
 ["campeones distintos","campions diferents","different champions"],
 ["campeón en toda la serie","campió en tota la sèrie","champion all series"],
 ["Animación al acabar cada partida","Animació en acabar cada partida","Animation after each game"],
+["La voz del narrador en español es sintética, hecha con Piper y las grabaciones Sharvard, con licencia CC BY 3.0.","La veu del narrador en castellà és sintètica, feta amb Piper i els enregistraments Sharvard, amb llicència CC BY 3.0.","The Spanish commentator voice is synthetic, made with Piper and the Sharvard recordings, licensed under CC BY 3.0."],
+["Falta:","Falta:","Missing:"],
 ["Lo bien que juegan juntos los cinco titulares.","Com de bé juguen junts els cinc titulars.","How well your five starters play together."],
 ["Sube con cada serie del mismo cinco y con entrenos de macro o teamfight. Baja al cambiarlo.","Puja amb cada sèrie del mateix cinc i amb entrenaments de macro o teamfight. Baixa si el canvies.","Rises with every series the same five play and with macro or teamfight training. Drops when you change them."],
 ["El ánimo del jugador. Con la moral alta rinde y mejora más.","L'ànim del jugador. Amb la moral alta rendeix i millora més.","The player's mood. With high morale he performs and improves more."],

@@ -1,5 +1,11 @@
 # Cambios
 
+## 2.12.0
+
+- **Narrador con voz grabada en español** (`voz1.js`, `voz2.js`, lógica en `serie.js`): 39 frases, los equipos, los jugadores reales y las combinaciones de apodos inventados, encadenadas en el partido y en la escena final. Voz sintética hecha con Piper y el corpus Sharvard (CC BY 3.0). Se carga solo cuando hace falta. En Ajustes se puede volver a la del ordenador, que es la que siguen usando el catalán y el inglés.
+- **Nota y MVP de la temporada** (`mercado.js`): la misma fórmula en los partidos jugados y simulados, comparada con el rival directo y lo normal en cada puesto. Ganar pesa el doble. También afecta al quinteto y a la gala. Las partidas empezadas se corrigen al abrirlas.
+- Textos sin traducir en el cuerpo técnico y en el draft.
+
 ## 2.11.1
 
 - **Final de partida en 3D** (`cine3d/final.js`): victoria y derrota, con versión larga al acabar la serie. Cambia según la partida: remontada, paliza, robo decisivo, puerta trasera, derbi. Se salta con un clic y se quita en Ajustes. Sin 3D, sale dibujada.

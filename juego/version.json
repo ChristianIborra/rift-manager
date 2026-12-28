@@ -1,15 +1,17 @@
 {
-  "version": "2.13.0",
+  "version": "2.14.0",
   "programa": 3,
   "novedades": [
-    "Cinemáticas nuevas: personas de verdad en vez de muñecos, con movimientos grabados a personas reales.",
-    "Texturas, reflejos, sombras, luces con brillo, rayos de luz y color de cine.",
-    "Las finales de las ligas grandes, EMEA Masters, First Stand, MSI y Worlds se juegan en estadios reales y llenos.",
-    "Ceremonia de apertura con tambores, el trofeo, fuegos y la salida de los dos equipos por el túnel.",
-    "Los estadios se encienden con los colores de los dos finalistas, y dentro todo cambia al color de cada equipo cuando sale.",
-    "«Gran Final» en la pantalla de cualquier final.",
-    "Hay 39 estadios. Cada liga rota por las ciudades de su región y los torneos internacionales, por las de todas. Un mensaje te dice la sede.",
-    "Arreglado: muchos jugadores salían con la misma barba y la piel gris.",
-    "¿Va lento? En Ajustes, baja la calidad de las cinemáticas en 3D. En calidad baja salen los muñecos."
+    "Ganar un título es otra cosa: tus jugadores salen a por la copa en el estadio lleno, con redoble, confeti, petardos, fuegos, tifos y la ovación.",
+    "Arreglado: al ganar la última final del año, como los Worlds, no salía ninguna cinemática.",
+    "En los títulos grandes, rúa en autobús por la ciudad. El MVP de la final recibe su trofeo y tu primer título repasa cómo empezaste.",
+    "Fin de año en la oficina, con las copas de la temporada encendiéndose una a una.",
+    "Estatus de campeón: los patrocinadores suben con tus títulos. Si encadenas varios, lo cuentan la prensa y las redes.",
+    "Camisetas reales: pon la foto en la ficha de cada club y sus jugadores la llevan en las cinemáticas.",
+    "Narrador neutral que reacciona: rachas, cambios de líder, remontadas y lo igualada que va la partida.",
+    "Las cinemáticas cargan antes, ya no se saltan solas y al saltarlas se calla el sonido. Se saltan con el botón o con Escape.",
+    "Tambores en la ceremonia de apertura y escudos que se ven bien en todas las pantallas.",
+    "Campamentos de la jungla en su sitio y avance de semana a prueba de despistes: nunca se come tu partido.",
+    "El juego va más ligero: las cinemáticas dibujan hasta diez veces menos."
   ]
 }

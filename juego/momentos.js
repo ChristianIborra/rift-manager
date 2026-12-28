@@ -12,7 +12,7 @@ const obD = (x, k, a, b, z, c) => { const im = obI(k, c); if (im.complete && im.
 // ---------- Mapa ----------
 function mapEst(x, P, COL) { // torres, inhibidores, nexos y campamentos con su estado
   const L = LVW, g = MS.g, now = performance.now() / 1000, abs = g.m - 1 + Math.min(1, L.t);
-  if (!L.rep) for (const sd of [0, 1]) CAMP.forEach((C, i) => { const [a, b] = P(mir(sd, C)), f = L.cp && L.cp[sd][i] > abs || abs < .92, k = i === 0 ? 'azul' : i === 4 ? 'rojo' : 'campp', z = i === 0 || i === 4 ? 21 : 15; x.globalAlpha = f ? .2 : .92; x.fillStyle = '#0b1e21b0'; x.beginPath(); x.arc(a, b, z * .62, 0, 7); x.fill(); obD(x, k, a, b, z); x.globalAlpha = 1 });
+  if (!L.rep) for (const sd of [0, 1]) CAMP[sd].forEach((C, i) => { const [a, b] = P(C), f = L.cp && L.cp[sd][i] > abs || abs < .92, k = i === 0 ? 'azul' : i === 4 ? 'rojo' : 'campp', z = i === 0 || i === 4 ? 21 : 15; x.globalAlpha = f ? .2 : .92; x.fillStyle = '#0b1e21b0'; x.beginPath(); x.arc(a, b, z * .62, 0, 7); x.fill(); obD(x, k, a, b, z); x.globalAlpha = 1 });
   if (!L.rep && abs > 2.9 && abs < 26) CNG.forEach((C, i) => { const [a, b] = P(C); x.globalAlpha = L.cg[i] > abs ? .2 : .95; x.fillStyle = '#0b1e21b0'; x.beginPath(); x.arc(a, b, 11, 0, 7); x.fill(); obD(x, 'cang', a, b, 18); x.globalAlpha = 1 });
   for (const s of [0, 1]) {
     const sd = L.sd(s); NXT.forEach((C, i) => { const [a, b] = P(mir(sd, C)), out = L.nt?.[s][i] > abs; x.globalAlpha = out ? .3 : 1; x.fillStyle = '#0b1e21e0'; x.beginPath(); x.arc(a, b, 10, 0, 7); x.fill(); x.strokeStyle = out ? '#556' : COL[sd]; x.lineWidth = 2.4; x.stroke(); obD(x, 'torre', a, b, 15, out ? '#667788' : COL[sd]); x.globalAlpha = 1 }); for (let l = 0; l < 3; l++) {

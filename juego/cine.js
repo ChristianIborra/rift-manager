@@ -10,7 +10,7 @@ ${o.score ? '' : `<div class="vp" role="img" aria-label="Probabilidad estimada d
 }
 // ---------- Cinemáticas ----------
 const CW = 1280, CH2 = 720, IMP = ['final', 'worlds', 'title', 'loss'];
-const minT = t => ({ n: t.n, t: t.t, c1: t.c1, c2: t.c2, i: t.i, cr: t.cr || null, cam: t.cam || camOf(t) || null }), names5 = () => lineup(G.my).map((p, r) => p ? [p.n, r] : ['', r]);
+const minT = t => ({ n: t.n, t: t.t, c1: t.c1, c2: t.c2, i: t.i, cr: t.cr || null, cam: t.cam || camOf(t) || null, est: worldsDe(t) }), names5 = () => lineup(G.my).map((p, r) => p ? [p.n, r] : ['', r]);
 function crImg(t, bg = '#0d151a') { const h = crest(t, 200), i = new Image(), s = h.match(/^<img[^>]*src="([^"]+)"/); i.src = s ? s[1] : 'data:image/svg+xml,' + encodeURIComponent(h.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')); if (s) escImg(s[1], bg, i); return i }
 const Q01 = x => clamp(x, 0, 1), ease = u => 1 - (1 - Q01(u)) ** 3, h1 = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x) }, lit = (c, k) => { const h = c.replace('#', ''), f = (h.length === 3 ? [...h].map(q => q + q) : h.match(/../g)).map(q => parseInt(q, 16)); return '#' + f.map(v => Math.round(clamp(k > 0 ? v + (255 - v) * k : v * (1 + k), 0, 255)).toString(16).padStart(2, '0')).join('') }, vis = c => lum(c) < .16 ? lit(c, .4) : c;
 const D2 = { // piezas de dibujo; x es el contexto
@@ -63,13 +63,13 @@ const SCN = {
 };
 const CIN = { finG: ['nexo', 'finG'], finP: ['nexoP', 'finP'], road: ['viaje', 'puertas', 'luces', 'entrada', 'choque'], rival: ['aficiones', 'entrada', 'choque'], final: ['trofeo', 'camino', 'entrada', 'choque'], worlds: ['estadio', 'camino', 'luces', 'entrada', 'choque'], title: ['nexo', 'fiesta', 'copa', 'campeon'], loss: ['nexo', 'mesa', 'ajeno', 'aplauso', 'apunto'], elim: ['pasillo', 'apunto'], derbyW: ['derbiG'], roadW: ['nexo', 'roadG'], derbyL: ['derbiP'] };
 let cineOn = null, cineAt = 0, cineK = '';
-// Saltar: nunca en el primer segundo y medio, y un título solo con el botón o el teclado
-function cineSkip(n) { if (!cineOn || performance.now() - cineAt < 1500 || cineK === 'title' && n < 2) return; cineOn() }
-const CTH = { title: c => c.big ? 'epica' : 'fiesta', derbyW: () => 'gamberra', roadW: () => 'fiesta', loss: () => 'triste', elim: () => 'triste', finG: () => 'fiesta', finP: () => 'triste', derbyL: () => 'triste' };
-function playC2(k, c, force) { if (k === 'road') c3Load(); // devuelve una promesa que se cumple al acabar o al saltarla
+// Saltar: solo con el botón o el teclado, y nunca en el primer segundo y medio. Cuenta el momento en que pulsaste, no cuándo llega: así un doble clic de antes no se come la escena
+let cineC = 0; function cineSkip(n, ts = performance.now()) { if (!cineOn || n < (cineC ? 3 : 2) || ts - cineAt < 1500) return; cineOn() }
+const CTH = { oficina: () => 'gala', title: c => c.big ? 'epica' : 'fiesta', derbyW: () => 'gamberra', roadW: () => 'fiesta', loss: () => 'triste', elim: () => 'triste', finG: () => 'fiesta', finP: () => 'triste', derbyL: () => 'triste' };
+function playC2(k, c, force) { if (!CIN[k]) return Promise.resolve(); if (k === 'road') c3Load(); // devuelve una promesa que se cumple al acabar o al saltarla
   if (!force && (SET.cine === 0 || SET.cine === 1 && !IMP.includes(k))) return Promise.resolve(); c = { ...c, ia: crImg(c.me), ib: crImg(c.op), ja: crImg(c.me, lit(c.me.c1, -.25)), jb: crImg(c.op, lit(c.op.c1, -.25)), nm: c.nm || names5() }; const L = CIN[k].filter(s => (s !== 'nexo' || !c.sinN) && (s !== 'camino' || c.path?.length)).map(s => SCN[s]), tot = sum(L.map(s => s.d)), still = !SET.anim || matchMedia('(prefers-reduced-motion: reduce)').matches, box = $('#cine'), cv = box.querySelector('canvas:not(.c3d)'), x = cv.getContext('2d'); cineOn?.();
   return new Promise(ok => {
-    let raf2 = 0, t0 = 0, cur2 = -1, done = 0; const end = () => { if (done) return; done = 1; cancelAnimationFrame(raf2); box.hidden = true; cineOn = null; AU.bed(MS?.v === 'live'); ok() }; cineOn = end; cineAt = performance.now(); cineK = k; box.hidden = false; box.focus(); AU.theme(CTH[k] ? CTH[k](c) : 'tension', 1);
+    let raf2 = 0, t0 = 0, cur2 = -1, done = 0; const end = () => { if (done) return; done = 1; cancelAnimationFrame(raf2); AU.cineOut(.4); box.hidden = true; cineOn = null; AU.bed(MS?.v === 'live'); ok() }; cineOn = end; cineAt = performance.now(); cineK = k; cineC = 0; AU.cineIn(); box.hidden = false; box.focus(); AU.theme(CTH[k] ? CTH[k](c) : 'tension', 1);
     const draw = (S, u, t) => { x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; S.f(x, u, t, c) };
     if (still) { const S = L.at(-1); setTimeout(() => draw(S, .85, 2), 120); draw(S, .85, 2); setTimeout(end, 4500); return }
     const F = n => { if (done) return; if (!t0) t0 = n; let t = (n - t0) / 1000, i = 0, a = t; while (i < L.length && a >= L[i].d) a -= L[i++].d; if (i >= L.length || t > tot) return end(); if (i !== cur2) { cur2 = i; if (L[i].s) AU.play(L[i].s); if (k === 'title' && i) AU.crowd(2.6) } draw(L[i], a / L[i].d, t); const f = Math.min(1, a * 5, (L[i].d - a) * 5); if (f < 1) { x.globalAlpha = 1 - f; x.fillStyle = '#03070a'; x.fillRect(0, 0, CW, CH2); x.globalAlpha = 1 } raf2 = requestAnimationFrame(F) }; raf2 = requestAnimationFrame(F)

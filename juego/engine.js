@@ -177,12 +177,12 @@ function endWeek() {
   G.fin[0].c = G.cash; G.bal.push(G.cash); if (G.bal.length > 60) G.bal.shift();
   train(); fanUp(G.T[G.my], 1 + G.fac.cont * .0016);
   for (const s of G.sp) { s.y--; if (s.y === 3) { mail(`A ${s.n} le quedan 3 semanas`, `Su contrato de ${eur(s.w)} por semana se acaba. Ve buscando relevo para el puesto ${SLOT[s.k][0].toLowerCase()}.`, null, 'spon'); G.inbox[0].nv = ['Ver patrocinios', 'spon'] } if (s.g[0] === 'win' && s.y === 0 && s.pl && s.wi / s.pl >= s.g[1]) { pay(s.bo, 'Patrocinios'); mail(`${s.n} paga su bonus`, `Has ganado el ${Math.round(s.wi / s.pl * 100)} % de los partidos: ${eur(s.bo)}.`) } if (s.y === 0) mail(`Termina el contrato con ${s.n}`, 'El hueco queda libre. Revisa las ofertas en Patrocinios.'); if (s.bad) G.T[G.my].f = r2(G.T[G.my].f * .9985) } G.sp = G.sp.filter(s => s.y > 0);
-  G.of.forEach(o => { o.d--; if (o.d === 1 && !o.av && o.w > spBase() * SLOT[o.k][1] * 1.02) { o.av = 1; offerMail(o, 1) } }); G.of = G.of.filter(o => o.d > 0); if (rnd() < .4 || !G.of.length) genOffers(1);
+  G.of.forEach(o => { o.d--; if (o.d === 1 && !o.av && o.w > spBase() * spMul() * SLOT[o.k][1] * 1.02) { o.av = 1; offerMail(o, 1) } }); G.of = G.of.filter(o => o.d > 0); if (rnd() < .4 || !G.of.length) genOffers(1);
   if (rnd() < .17) suceso();
   G.job.forEach(j => j.d--); G.job = G.job.filter(j => j.d > 0);
   // transiciones de fase
   const last = c.w === c.W - 1; if (last) { let g = 0; while (Object.values(G.C).some(C => !C.done && inPhase(C)) && g++ < 60) for (const C of Object.values(G.C)) if (!C.done && inPhase(C)) { roundMatches(C).forEach(m => record(m, quick(m))); compNext(C) } if (c.k === 'sp' && !G.C.LCP) { startLCP(); const C = G.C.LCP; while (!C.done) { roundMatches(C).forEach(m => record(m, quick(m))); compNext(C) } } }
-  if (c.k === 'off') { aiMarket(last); mkWeek(last) } if (c.k === 'mk') mkWeek(1); if (c.k === 'pro') { rollover(); budYear(); jobOffers(2); slotOffers(); }
+  if (c.k === 'off') { aiMarket(last); mkWeek(last) } if (c.k === 'mk') mkWeek(1); if (c.k === 'pro') { ofiPon(); rollover(); budYear(); jobOffers(2); slotOffers(); }
   G.step++; if (G.step >= CAL.length) { G.step = 0; startSeason(); mail(`Empieza ${G.year}`, `Objetivo del split: ${objTxt()}.`); camRem(); if (typeof bkPut === 'function') setTimeout(bkPut, 0) }
   const n = cur(); if (n.w === 0 && G.step) { if (n.k === 'in') startInt(); if (n.k === 'mk') { openWin(); mkRound(.3); rumors() } if (n.k === 'sp') { startSplit(n.s); youth(); academyTurn(); mail(`Empieza el split de ${SPN[n.s]}`, `Objetivo: ${objTxt()}.`) } if (n.k === 'pro') { startPro(); renCt(); openWin(1); const e = RO[G.my].filter(p => p.c <= G.year); if (e.length) mail('Contratos que se acaban esta semana', `${e.map(p => p.n).join(', ')} se irán libres si no renuevas ya.`) } if (n.k === 'off') { mail('Empieza la pretemporada', 'Cuatro semanas para fichar, vender, negociar plazas y preparar el año.'); rumors() } }
   weekLife(); bidWeek();
@@ -200,7 +200,7 @@ const spBase = () => (tierOf(G.T[G.my]) === 1 ? .22 : .3) * Math.pow(G.T[G.my].f
 function genOffers(n, quiet) {
   for (let i = 0; i < n; i++) {
     const op = Object.keys(SLOT).filter(s => !G.sp.some(c => c.k === s)), k = op.length ? (op.includes('main') && !G.of.some(o => o.k === 'main') ? 'main' : pick(op)) : pick(Object.keys(SLOT)); const b = pick(BRANDS.filter(b => ![...G.sp, ...G.of].some(c => c.n === b[0])));
-    if (!b) return; const w = spBase() * SLOT[k][1] * (.8 + rnd() * .5) * (b[2] ? 1.45 : 1), y = pick([16, 26, 40, 53]), gt = pick(['pos', 'win', 'int']), g = gt === 'pos' ? ['pos', clamp(G.obj ? G.obj.pos - 1 : 3, 1, 4)] : gt === 'win' ? ['win', .55] : ['int', 1];
+    if (!b) return; const w = spBase() * spMul() * SLOT[k][1] * (.8 + rnd() * .5) * (b[2] ? 1.45 : 1), y = pick([16, 26, 40, 53]), gt = pick(['pos', 'win', 'int']), g = gt === 'pos' ? ['pos', clamp(G.obj ? G.obj.pos - 1 : 3, 1, 4)] : gt === 'win' ? ['win', .55] : ['int', 1];
     G.of.push({ i: G.nid++, k, n: b[0], ct: b[1], bad: b[2] || 0, w: r2(w), y, g, bo: Math.max(1, Math.round(w * 7)), up: Math.max(1, Math.round(w * 3)), ti: rnd() < .4 ? Math.max(1, Math.round(w * 6)) : 0, d: ri(3, 6), tr: 0 }); if (!quiet) offerMail(G.of.at(-1)); if (G.of.length > 7) G.of.shift()
   }
 }

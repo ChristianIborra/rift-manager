@@ -29,5 +29,7 @@ function roadEnd(win, dv, op, ko) {
   G.rsm = { city: R.city, op, win: win ? 1 : 0, sold: R.sold, cap: R.cap, tk, mr, sp, cost: R.cost, net: r1(tk + mr + sp - R.cost), fans: Math.round((T.f - f0) * 1000), nota, ex: R.ex, v: R.v }; mail(`Balance del roadtrip en ${R.city}`, `${R.sold.toLocaleString('es-ES')} asistentes de ${R.cap.toLocaleString('es-ES')}. Entradas ${eur(tk)}, tienda ${eur(mr)}${sp ? `, extra de patrocinadores ${eur(sp)}` : ''}, gastos ${eur(R.cost)}. Saldo: ${eur(G.rsm.net)}. El público le pone un ${nota} sobre 100.`, null, 'comp')
 }
 // ---------- Importancia de un partido ----------
+// Tras cerrar la serie el torneo puede haberse ido ya: vale lo que se apuntó al acabar
+const finM = M => M.esF ?? !!(G.C[M.m.c] && isFin(M.m));
 const isFin = m => { const C = G.C[m.c], S = C.st.at(-1); return S.k === 'br' && S.b.length === 1 && C.st.length === defOf(C).length && S.r === BR[S.t].r.length - 1 && /final/i.test(BR[S.t].l[S.r]) };
 const stageTxt = m => { const C = G.C[m.c], S = C.st.at(-1), L = LI[C.lg]?.n || TN[C.id] || '', n = C.nm.replace(L, '').replace(/^[\s,:]+/, ''), t = S.k === 'br' ? stN(S, m).toLowerCase() : S.k === 'sw' ? `ronda ${S.r + 1}` : `jornada ${S.r + 1}`, x = [n, t].filter(Boolean).join(', '); return x[0].toUpperCase() + x.slice(1) };

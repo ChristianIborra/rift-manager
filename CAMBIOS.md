@@ -12,6 +12,13 @@
 - **Saltar**: solo con el botón o el teclado. Antes, un clic dado mientras cargaba se ejecutaba después y la saltaba. Al saltar se calla todo lo que sonaba.
 - **Optimización**: público, estadios, personas y ciudades con menos detalle de lejos y sin dibujar lo que no se ve.
 - Tambores con sonido, escudos con borde claro en las pantallas, campamentos de la jungla en su claro y protección en «Avanzar semana».
+- **Revisión de fallos** con un robot que pulsa al azar por todo el juego, en los tres idiomas y desde cada tipo de partida:
+  - Escala de la interfaz: por encima de lo que cabía, los botones se salían por la derecha y por abajo (`zoomFit`). Ahora se ajusta a la ventana.
+  - «Empezar la partida» queda fija abajo tras el draft. Antes había que bajar a buscarla.
+  - Países sin nombre ni bandera: Rumanía, Suiza, Finlandia, Ucrania y otros doce.
+  - Error al editar una composición con un titular sin cubrir, al abrir Ajustes desde la portada y al salir con una ficha abierta o repitiendo un título.
+  - Mensaje del vestuario con nombres vacíos cuando no quedaba plantilla.
+  - Repetición: frases a medio traducir en catalán e inglés y signos de puntuación dobles.
 
 ## 2.13.0
 

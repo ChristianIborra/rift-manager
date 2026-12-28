@@ -111,29 +111,30 @@ const matchTag = m => { const C = G.C[m.c], S = C.st.at(-1); return `${C.nm}, ${
 const isKO = m => G.C[m.c].st.at(-1).k === 'br';
 // ---------- Fases del año ----------
 const rkLast = l => { const L = G.L[l]; return (L.rk || L.ids).filter(t => L.ids.includes(t)).concat(L.ids.filter(t => !(L.rk || L.ids).includes(t))) };
+const conFin = C => { const d = defOf(C).at(-1); return d.k === 'br' && /final/i.test(BR[d.t].l.at(-1)) };
 function startSplit(s) {
   if (G.sad) { G.sad = 0; G.syn = clamp(G.syn + 8, 0, 100); mail('El vestuario ha hecho piña', 'Perder aquella final os ha unido. Empezáis el split con más sinergia.', null, 'jug') }
   G.C = {}; const W = s === 1 ? 27 : 30, ph = 'sp' + s;
-  for (const l of LEAGUES) { const L = G.L[l.id], ids = rkLast(l.id), f = FM[l.id] ? l.id : l.dom ? 'DOM' : 'T2', nm = FM[f].nm?.[s] && !G.orig ? FM[f].nm[s] : `${l.n}, ${SPN[s]}`; const C = mkComp(l.id, f, s, ids, 0, l.dom ? 13 : W, { ph, nm, lg: l.id, prev: L.rkReg, ptb: L.ptb }); }
+  for (const l of LEAGUES) { const L = G.L[l.id], ids = rkLast(l.id), f = FM[l.id] ? l.id : l.dom ? 'DOM' : 'T2', nm = FM[f].nm?.[s] && !G.orig ? FM[f].nm[s] : `${l.n}, ${SPN[s]}`; const C = mkComp(l.id, f, s, ids, 0, l.dom ? 13 : W, { ph, nm, lg: l.id, prev: L.rkReg, ptb: L.ptb }); if (l.tier === 1 && ids.includes(G.my) && conFin(C)) sedeMail(nm) }
   setObj(); if (G.wk) patchNow();
 }
 function startLCP() { // las tres ligas nacionales alimentan la LCP
   const s = cur().s, r = l => G.L[l].rk, [v, p, j, o] = ['VCS', 'PCS', 'LJL', 'LCO'].map(r), ph = 'sp' + s, nm = !G.orig ? FM.LCP.nm[s] : `${LI.LCP.n}, ${SPN[s]}`; let dir, pi; const lcp = G.T.filter(t => t.lcp).map(t => t.i);
   if (s === 1) { dir = [v[0], v[1], p[0], p[1], j[0], j[1]]; const rest = lcp.filter(t => !dir.includes(t)); const pool = [...rest, v[2], p[2], j[2], o[0], v[3], v[4], p[3], o[1]]; pi = [...new Set(pool)].filter(t => !dir.includes(t)).slice(0, 8) } else { dir = [v[0], p[0], j[0], v[1]]; pi = [p[1], v[2], j[1], o[0]] }
-  const C = mkComp('LCP', 'LCP', s, [...dir, ...pi], s === 1 ? 13 : 17, s === 1 ? 27 : 29, { ph, nm, lg: 'LCP', dir, pi, big: 1 }); if (C.ids.includes(G.my)) mail(`Clasificados para la ${LI.LCP.n}`, 'Vuestro puesto en la liga nacional os mete en la competición grande del Pacífico, con plazas para los torneos internacionales.');
+  const C = mkComp('LCP', 'LCP', s, [...dir, ...pi], s === 1 ? 13 : 17, s === 1 ? 27 : 29, { ph, nm, lg: 'LCP', dir, pi, big: 1 }); if (C.ids.includes(G.my)) mail(`Clasificados para la ${LI.LCP.n}`, 'Vuestro puesto en la liga nacional os mete en la competición grande del Pacífico, con plazas para los torneos internacionales.'), sedeMail(nm);
 }
 function startInt() {
   const s = cur().s, q = (l, i) => G.L[l].rk[i], ph = 'in' + s, W = cur().W * 3, R6 = ['LCK', 'LPL', 'LEC', 'LCS', 'CBLOL', 'LCP']; G.C = {}; const o = (id, f, ids, x) => mkComp(id, f, 1, ids, 0, W - 1, { ph, nm: TN[id], ...x });
-  if (s === 1) o('FS', 'FS', [q('LCK', 0), q('LPL', 0), q('LEC', 0), q('LCS', 0), q('CBLOL', 0), q('LCP', 0), q('LCK', 1), q('LPL', 1)], { big: 1, pz: 250 });
-  if (s === 2) { let w = G.fsw || 'LPL'; if (w === 'CBLOL') w = 'LPL'; const pi = ['LCK', 'LPL', 'LEC', 'LCS', 'LCP'].filter(l => l !== w).map(l => q(l, 1)), dir = [...R6.map(l => q(l, 0)), q(w, 1)]; o('MSI', 'MSI', [...dir, ...pi], { dir, pi, big: 1, pz: 500 }) }
+  if (s === 1) o('FS', 'FS', [q('LCK', 0), q('LPL', 0), q('LEC', 0), q('LCS', 0), q('CBLOL', 0), q('LCP', 0), q('LCK', 1), q('LPL', 1)], { big: 1, pz: 250 }), sedeMail(TN.FS);
+  if (s === 2) { let w = G.fsw || 'LPL'; if (w === 'CBLOL') w = 'LPL'; const pi = ['LCK', 'LPL', 'LEC', 'LCS', 'LCP'].filter(l => l !== w).map(l => q(l, 1)), dir = [...R6.map(l => q(l, 0)), q(w, 1)]; o('MSI', 'MSI', [...dir, ...pi], { dir, pi, big: 1, pz: 500 }); sedeMail(TN.MSI) }
   if (s === 3) {
     G.L.LPL.rk = lplSeeds(); const n = { LCK: 3, LPL: 3, LEC: 3, LCS: 3, LCP: 3, CBLOL: 2 }, [a, b] = G.msiR || ['LCK', 'LPL']; n[a]++; n[b === a ? (a === 'LCK' ? 'LPL' : 'LCK') : b]++; const pi = R6.filter(l => l !== a && n[l] >= 3).slice(0, 4).map(l => q(l, n[l] - 1)); if (pi.length < 4) pi.push(q(a, n[a] - 1)); const A = []; for (let i = 0; i < 4; i++) for (const l of R6) if (i < n[l] && !pi.includes(q(l, i))) A.push(q(l, i));
-    const dir = A.slice(0, 15); o('WO', 'WO', [...dir, ...pi], { dir, pi, big: 1, pz: 1500 });
+    const dir = A.slice(0, 15); o('WO', 'WO', [...dir, ...pi], { dir, pi, big: 1, pz: 1500 }); sedeMail(TN.WO);
   }
   const E = LEAGUES.filter(l => l.em), nm = `${TN.EM} de ${SPN[s]}`, r = i => E.map(l => q(l.id, i)); const x = { nm, pz: 60 };
   if (s === 1) o('EM', 'EM1', [...r(0), ...['LFL', 'LES', 'PRM'].map(l => q(l, 1))], x); if (s === 2) o('EM', 'EM2', [...r(0), ...r(1), ...E.slice(0, 6).map(l => q(l.id, 2))], x);
   if (s === 3) { const dir = [...r(0), ...r(1).slice(0, 11)], pi = [...r(1).slice(11), ...r(2), q('LFL', 3)].slice(0, 16); o('EM', 'EM3', [...dir, ...pi], { ...x, dir, pi }) }
-  for (const C of Object.values(G.C)) if (C.ids.includes(G.my)) mail(`Clasificados para ${C.nm}`, C.pi?.includes(G.my) ? 'Empezáis en la fase previa: hay que ganarse el sitio en el cuadro principal.' : 'Entráis directos en la fase principal. A preparar rivales de otras ligas.');
+  if (G.C.EM?.ids.includes(G.my)) sedeMail(nm); for (const C of Object.values(G.C)) if (C.ids.includes(G.my)) mail(`Clasificados para ${C.nm}`, C.pi?.includes(G.my) ? 'Empezáis en la fase previa: hay que ganarse el sitio en el cuadro principal.' : 'Entráis directos en la fase principal. A preparar rivales de otras ligas.');
 }
 function lplSeeds() { const L = G.L.LPL; return [L.rk[0], ...L.rk.slice(1).sort((a, b) => (L.pts[b] || 0) - (L.pts[a] || 0))] }
 function startPro() { // solo se juegan la plaza los equipos invitados de LCS y CBLOL

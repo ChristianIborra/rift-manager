@@ -1,5 +1,15 @@
 # Cambios
 
+## 2.13.0
+
+- **Imagen de las cinemáticas** (`cine3d/post.js`, `base.js`): texturas con relieve, reflejos, sombras de contacto, brillo por niveles, luz volumétrica y corrección de color. Solo con calidad media y alta.
+- **Personas** (`cine3d/humano.js`, `juego/personas.js`): cuerpos de MakeHuman (CC0), con pelo, barba, gafas, tono de piel y altura de cada ficha. Las caras son inventadas. Movimientos de la base de capturas de la Universidad Carnegie Mellon. Se cargan aparte. Con calidad baja siguen los muñecos.
+- **Finales en estadios** (`cine3d/estadio.js`): 39, uno por ciudad de los roadtrips. Son dibujos propios inspirados en los reales y sin marcas. Gradas llenas, ceremonia de apertura, salida de los equipos y cara a cara. Las usan las ligas de primer nivel, EMEA Masters, First Stand, MSI y Worlds.
+- **Reparto de sedes** (`sedesY` en `escena.js`): cada liga rota por las ciudades de su región; MSI y First Stand, por las de todas; Worlds, por 16 grandes estadios sin repetir. En un mismo año no coinciden dos torneos en la misma ciudad si quedan libres. Un mensaje anuncia la sede.
+- **Luces con los colores de los finalistas**: la fachada, la cubierta y los focos empiezan apagados y se encienden mitad y mitad. Dentro, el estadio pasa al color de cada equipo en su salida. Si los dos colores se parecen, el rival usa su segundo color.
+- **«Gran Final»** en las pantallas de cualquier final.
+- Rasgos de los jugadores: el reparto fallaba en muchos nombres y repetía barba y tono de piel.
+
 ## 2.12.0
 
 - **Narrador con voz grabada en español** (`voz1.js`, `voz2.js`, lógica en `serie.js`): 39 frases, los equipos, los jugadores reales y las combinaciones de apodos inventados, encadenadas en el partido y en la escena final. Voz sintética hecha con Piper y el corpus Sharvard (CC BY 3.0). Se carga solo cuando hace falta. En Ajustes se puede volver a la del ordenador, que es la que siguen usando el catalán y el inglés.

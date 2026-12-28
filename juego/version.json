@@ -1,11 +1,15 @@
 {
-  "version": "2.12.0",
+  "version": "2.13.0",
   "programa": 3,
   "novedades": [
-    "Narrador nuevo en español, con voz grabada y más emoción en robos, Barón, Anciano y campeones.",
-    "Dice los nombres: los 251 equipos, los 663 jugadores reales y casi todos los inventados.",
-    "En Ajustes puedes volver a la voz del ordenador. En catalán y en inglés se sigue usando esa.",
-    "Arreglado el MVP de la temporada: la nota se pone igual a todos y ganar cuenta más. Tu temporada en curso se corrige sola.",
-    "Arreglados dos textos que salían sin traducir en inglés y en catalán."
+    "Cinemáticas nuevas: personas de verdad en vez de muñecos, con movimientos grabados a personas reales.",
+    "Texturas, reflejos, sombras, luces con brillo, rayos de luz y color de cine.",
+    "Las finales de las ligas grandes, EMEA Masters, First Stand, MSI y Worlds se juegan en estadios reales y llenos.",
+    "Ceremonia de apertura con tambores, el trofeo, fuegos y la salida de los dos equipos por el túnel.",
+    "Los estadios se encienden con los colores de los dos finalistas, y dentro todo cambia al color de cada equipo cuando sale.",
+    "«Gran Final» en la pantalla de cualquier final.",
+    "Hay 39 estadios. Cada liga rota por las ciudades de su región y los torneos internacionales, por las de todas. Un mensaje te dice la sede.",
+    "Arreglado: muchos jugadores salían con la misma barba y la piel gris.",
+    "¿Va lento? En Ajustes, baja la calidad de las cinemáticas en 3D. En calidad baja salen los muñecos."
   ]
 }

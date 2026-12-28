@@ -4,7 +4,27 @@ export const CAL = { q: 2, som: 4096, gente: 1 }; export const calidad = q => Ob
 export const V = (x, y, z) => new T.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, sm = x => { x = cl(x); return x * x * (3 - 2 * x) }, io = x => { x = cl(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 };
 let sd = 11; export const seed = n => sd = n, R = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296 }, U = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0];
 export const tex = (w, h, f, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = o.clamp ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = CAL.q ? 16 : 4; if (!o.lin) t.colorSpace = T.SRGBColorSpace; if (o.rep) t.repeat.set(...o.rep); return t };
-export const std = (color, o = {}) => new T.MeshStandardMaterial({ color, roughness: .8, ...o }), glow = (color, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k), toneMapped: false });
+// Materiales con detalle propio: relieve fino, manchas y brillo desigual, calculados en metros para que valgan en cualquier objeto. La rugosidad se guarda en el alfa para los reflejos
+const PBV = `varying vec3 vPb;`, PBF = `varying vec3 vPb;float pbH(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}float pbN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(pbH(i),pbH(i+vec3(1,0,0)),f.x),mix(pbH(i+vec3(0,1,0)),pbH(i+vec3(1,1,0)),f.x),f.y),mix(mix(pbH(i+vec3(0,0,1)),pbH(i+vec3(1,0,1)),f.x),mix(pbH(i+vec3(0,1,1)),pbH(i+vec3(1,1,1)),f.x),f.y),f.z);}float pbL=.5,pbM=.5,pbW=0.;`;
+const pbr = (m, o) => {
+  const me = o.metalness > .5, ro = o.roughness ?? .8, pe = !!o.vertexColors, te = !!o.map || !!o.emissiveMap, [f, b, al, ru] = pe ? [420, .0011, .07, .1] : me ? [90, .0009, .03, .1] : te ? [60, .0012, .07, .12] : ro < .45 ? [40, .0016, .1, .22] : [26, .007, .17, .12]; if (o.transparent) return m;
+  m.onBeforeCompile = s => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + PBV).replace('#include <begin_vertex>', `#include <begin_vertex>
+      {mat4 pbm=modelMatrix;vec3 pbo=vec3(0.);
+      #ifdef USE_INSTANCING
+      pbm=modelMatrix*instanceMatrix;pbo=instanceMatrix[3].xyz*.37;
+      #endif
+      vPb=position*vec3(length(pbm[0].xyz),length(pbm[1].xyz),length(pbm[2].xyz))+pbo;}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PBF).replace('#include <map_fragment>', `#include <map_fragment>
+      {float w=length(fwidth(vPb));pbW=1.-smoothstep(.12,.55,w*${f.toFixed(1)});float g=1.-smoothstep(.2,1.2,w*1.7);pbL=mix(.5,pbN(vPb*1.7)*.6+pbN(vPb*5.3)*.4,g);pbM=pbW>.01?mix(.5,pbN(vPb*${f.toFixed(1)}*${me ? 'vec3(1.,.12,1.)' : 'vec3(1.)'})*.65+pbN(vPb*${(f * 2.7).toFixed(1)})*.35,pbW):.5;diffuseColor.rgb*=1.+((pbL-.5)*1.5+(pbM-.5)*.7)*${al.toFixed(3)}*2.;}`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+      roughnessFactor=clamp(roughnessFactor+((pbL-.5)*1.6+(pbM-.5)*.5)*${ru.toFixed(3)}*2.,.03,1.);`);
+    if (!o.flatShading) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if(pbW>.01){vec3 a=dFdx(-vViewPosition),b=dFdy(-vViewPosition),e=cross(b,normal),k=cross(normal,a);float q=dot(a,e),hx=dFdx(pbM)*${b.toFixed(5)},hy=dFdy(pbM)*${b.toFixed(5)};normal=normalize(abs(q)*normal-sign(q)*(hx*e+hy*k)*pbW);}`);
+    s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a=roughnessFactor;')
+  }; m.customProgramCacheKey = () => 'pb' + [me, pe, te, ro < .45, !!o.flatShading]; return m
+};
+export const std = (color, o = {}) => { const m = new T.MeshStandardMaterial({ color, roughness: .8, ...o }); return CAL.q ? pbr(m, o) : m }, glow = (color, k = 1) => new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(k), toneMapped: false });
 export const mesh = (g, m, x = 0, y = 0, z = 0, sh = 1) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); if (sh) q.castShadow = q.receiveShadow = true; return q };
 export function inst(g, m, L, sh = 1) { const q = new T.InstancedMesh(g, m, L.length), o = new T.Object3D(), c = new T.Color(); L.forEach((e, i) => { o.position.set(e.x || 0, e.y || 0, e.z || 0); o.rotation.set(e.rx || 0, e.ry || 0, e.rz || 0); const s = e.s ?? 1; o.scale.set(s * (e.sx ?? 1), s * (e.sy ?? 1), s * (e.sz ?? 1)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); if (e.c != null) q.setColorAt(i, c.set(e.c)) }); if (sh) q.castShadow = q.receiveShadow = true; q.frustumCulled = false; return q }
 // Cielo con nubes y sol

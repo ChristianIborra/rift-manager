@@ -5,7 +5,6 @@
 - **Título en el estadio** (`gloria` en `cine3d/estadio.js`): carrera hacia la copa, estadio a oscuras con los móviles encendidos, redoble, el capitán la levanta y estallan confeti, petardos, llamas y fuegos. Tifos con el escudo. En Worlds la copa baja del techo. Contra el gran rival, su grada se vacía.
 - **Después del título** (`cine3d/premio.js`): recuerdo del primer título, trofeo del MVP, rúa por la ciudad y fin de año en la oficina con las copas de la temporada. Todas las finales y todos los títulos van ya a un estadio.
 - **Estatus de campeón** (`juego/campeon.js`): los títulos de tres años suben las ofertas hasta un 85 % y los contratos en vigor. Las rachas salen en noticias, buzón y redes. Una estrella en la camiseta por cada Worlds.
-- **Camisetas reales** (`juego/camisetas.js`): el jugador pone la foto de delante y la de detrás. El juego quita el fondo, mide la prenda y la reparte por cuerpo, mangas y cuello. En la carpeta: `equipo-<Equipo>-camiseta` y `-camiseta-detras`. No se incluye ninguna.
 - **Narrador** (`serie.js`): neutral y pendiente de la partida, con 30 frases nuevas grabadas.
 - **Carga de las cinemáticas**: los sombreadores se guardan entre escenas, se compilan a la vez y se preparan en ratos libres. Si la gráfica se reinicia, se reintenta con menos calidad.
 - **Arreglado**: tras la última final del año el torneo ya estaba cerrado, la escena de victoria fallaba y no salía ni ella ni la del título (`finM`, `esF`).

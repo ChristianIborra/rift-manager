@@ -8,6 +8,39 @@ T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.re
       for(int i=0;i<8;i++){float a=float(i)*2.39996;vec2 o=rt*vec2(cos(a),sin(a))*sqrt((float(i)+.5)/8.)*tx*9.;float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+o));if(d<z){bz+=d;bn+=1.;}}
       if(bn>0.){bz/=bn;float r=per?(1.05-bz)/max(1.05-z,.002)-1.:(z-bz)*9.;r=clamp(r*46.,1.15,9.);shadow=0.;for(int i=0;i<14;i++){float a=float(i)*2.39996+1.;vec2 o=rt*vec2(cos(a),sin(a))*sqrt((float(i)+.5)/14.)*tx*r;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+o,z);}shadow/=14.;}}
       #elif defined( SHADOWMAP_TYPE_VSM )`);
+// Una luz que no llega o que queda detrás no se calcula: el resultado es el mismo
+T.ShaderChunk.lights_fragment_begin = T.ShaderChunk.lights_fragment_begin.replace(/\t\tRE_Direct\( directLight/g, `
+      #ifndef USE_CLEARCOAT
+      if(directLight.visible&&dot(geometryNormal,directLight.direction)>0.)
+      #endif
+      RE_Direct( directLight`);
+// Material para figuras de pocos puntos de alto: focos y bombillas se calculan por vértice y sin grano ni brillos, que a esa distancia no se ven
+const LP = T.ShaderChunk.lights_fragment_begin.replace('( NUM_POINT_LIGHTS > 0 )', '( 0 > 1 )'), LJ = LP.replace('( NUM_SPOT_LIGHTS > 0 )', '( 0 > 1 )');
+// pelo = 1: solo las bombillas; el foco con sombra y los brillos siguen punto a punto
+export const lejos = (m, pelo) => { if (!CAL.q || !m.isMeshStandardMaterial || m.isMeshPhysicalMaterial) return m; if (m.userData.lejos) return m.userData.lejos; const n = m.clone(), k = m.customProgramCacheKey(); n.userData = {}; n.onBeforeCompile = (s, r) => { m.onBeforeCompile.call(m, s, r);
+  s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vIr;\n#include <lights_pars_begin>').replace('#include <project_vertex>', `#include <project_vertex>
+    {vec3 nn=normalize(transformedNormal);vIr=vec3(0.);IncidentLight il;
+    #if NUM_POINT_LIGHTS > 0
+    #pragma unroll_loop_start
+    for ( int i = 0; i < NUM_POINT_LIGHTS; i ++ ) {
+      getPointLightInfo( pointLights[ i ], mvPosition.xyz, il );vIr+=il.color*max(0.,dot(nn,il.direction));
+    }
+    #pragma unroll_loop_end
+    #endif
+    #if NUM_SPOT_LIGHTS > 0 && ${pelo ? 0 : 1}
+    #pragma unroll_loop_start
+    for ( int i = 0; i < NUM_SPOT_LIGHTS; i ++ ) {
+      getSpotLightInfo( spotLights[ i ], mvPosition.xyz, il );vIr+=il.color*max(0.,dot(nn,il.direction));
+    }
+    #pragma unroll_loop_end
+    #endif
+    }`);
+  if (pelo) { s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIr;').replace('#include <lights_fragment_begin>', LP).replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse+=vIr*RECIPROCAL_PI*(material.diffuseColor+.02);'); return }
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vIr;').replace(/\{float w=length\(fwidth\(vPb\)\)[^}]*\}/, '').replace(/if\(pbW>\.01\)\{[^}]*\}/, '').replace('#include <lights_fragment_begin>', LJ).replace('#include <lights_fragment_maps>', `
+    #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+    irradiance+=getIBLIrradiance(geometryNormal);
+    #endif`).replace('#include <lights_fragment_end>', 'reflectedLight.directDiffuse+=vIr*RECIPROCAL_PI*(material.diffuseColor+.03);reflectedLight.indirectDiffuse+=irradiance*RECIPROCAL_PI*(material.diffuseColor+.04);') };
+  n.customProgramCacheKey = () => k + (pelo ? 'lp' : 'lj'); return m.userData.lejos = n };
 // Contraluz: dibuja el borde de las personas para separarlas del fondo. a: color por la izquierda; b: por la derecha
 export const RIM = { rA: { value: new T.Color(0, 0, 0) }, rB: { value: new T.Color(0, 0, 0) } };
 export const borde = (s, k = 1) => { Object.assign(s.uniforms, RIM); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rA,rB;').replace('#include <opaque_fragment>', `{vec3 rn=normalize(normal),rv=normalize(vViewPosition);float rf=pow(1.-clamp(abs(dot(rn,rv)),0.,1.),2.6),ru=smoothstep(-.55,.7,rn.y);outgoingLight+=(rA*smoothstep(.1,-.75,rn.x)+rB*smoothstep(-.1,.75,rn.x)+(rA+rB)*.22*smoothstep(.2,1.,rn.y))*rf*ru*${k.toFixed(2)}*(diffuseColor.rgb*.75+.16);}
@@ -26,7 +59,7 @@ const pbr = (m, o) => {
       #endif
       vPb=position*vec3(length(pbm[0].xyz),length(pbm[1].xyz),length(pbm[2].xyz))+pbo;}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + PBF).replace('#include <map_fragment>', `#include <map_fragment>
-      {float w=length(fwidth(vPb));pbW=1.-smoothstep(.12,.55,w*${f.toFixed(1)});float g=1.-smoothstep(.2,1.2,w*1.7);pbL=mix(.5,pbN(vPb*1.7)*.6+pbN(vPb*5.3)*.4,g);pbM=pbW>.01?mix(.5,pbN(vPb*${f.toFixed(1)}*${me ? 'vec3(1.,.12,1.)' : 'vec3(1.)'})*.65+pbN(vPb*${(f * 2.7).toFixed(1)})*.35,pbW):.5;diffuseColor.rgb*=1.+((pbL-.5)*1.5+(pbM-.5)*.7)*${al.toFixed(3)}*2.;}`)
+      {float w=length(fwidth(vPb));pbW=1.-smoothstep(.12,.55,w*${f.toFixed(1)});float g=1.-smoothstep(.2,1.2,w*1.7);pbL=g>.01?mix(.5,pbN(vPb*1.7)*.6+pbN(vPb*5.3)*.4,g):.5;pbM=pbW>.01?mix(.5,pbN(vPb*${f.toFixed(1)}*${me ? 'vec3(1.,.12,1.)' : 'vec3(1.)'})*.65+pbN(vPb*${(f * 2.7).toFixed(1)})*.35,pbW):.5;diffuseColor.rgb*=1.+((pbL-.5)*1.5+(pbM-.5)*.7)*${al.toFixed(3)}*2.;}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       roughnessFactor=clamp(roughnessFactor+((pbL-.5)*1.6+(pbM-.5)*.5)*${ru.toFixed(3)}*2.,.03,1.);`);
     if (!o.flatShading) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -38,16 +71,16 @@ export const std = (color, o = {}) => { const m = new T.MeshStandardMaterial({ c
 export const mesh = (g, m, x = 0, y = 0, z = 0, sh = 1) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); if (sh) q.castShadow = q.receiveShadow = true; return q };
 export function inst(g, m, L, sh = 1) { const q = new T.InstancedMesh(g, m, L.length), o = new T.Object3D(), c = new T.Color(); L.forEach((e, i) => { o.position.set(e.x || 0, e.y || 0, e.z || 0); o.rotation.set(e.rx || 0, e.ry || 0, e.rz || 0); const s = e.s ?? 1; o.scale.set(s * (e.sx ?? 1), s * (e.sy ?? 1), s * (e.sz ?? 1)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); if (e.c != null) q.setColorAt(i, c.set(e.c)) }); if (sh) q.castShadow = q.receiveShadow = true; q.frustumCulled = false; return q }
 // Cámara del último fotograma, para no mover ni dibujar lo que no se ve
-export const VIS = { t: 0, C: null, fr: new T.Frustum(), pos: new T.Vector3(), k: 1, pon(C) { this.C = C; C.updateMatrixWorld(); this.fr.setFromProjectionMatrix(M0.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); this.pos.setFromMatrixPosition(C.matrixWorld); this.k = 540 / Math.tan(C.fov * Math.PI / 360) } }; const M0 = new T.Matrix4();
+export const VIS = { t: 0, n: 0, C: null, fr: new T.Frustum(), pos: new T.Vector3(), k: 1, pon(C) { this.C = C; this.n++; C.updateMatrixWorld(); this.fr.setFromProjectionMatrix(M0.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); this.pos.setFromMatrixPosition(C.matrixWorld); this.k = 540 / Math.tan(C.fov * Math.PI / 360) } }; const M0 = new T.Matrix4();
 // Parte los grupos grandes de árboles o de público en trozos: así se saltan los que quedan fuera de cámara y los lejanos usan una figura más simple.
-// La geometría lleva en userData: lo (figura simple), alto (altura) y px (por debajo de cuántos puntos de alto en pantalla se cambia)
+// La geometría lleva en userData: lo (figura más simple, que a su vez puede llevar otra), alto (altura) y px (por debajo de cuántos puntos de alto en pantalla se cambia)
 export function trocea(S) {
   const L = [], R = []; S.traverse(o => { if (o.isInstancedMesh && o.geometry.userData.lo) L.push(o) }); const m = new T.Matrix4(), c = new T.Color();
   for (const q of L) {
-    const n = q.count, A = q.instanceMatrix.array, H = {}, u = q.geometry.userData, g = q.geometry; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, v = []; for (let i = 0; i < n; i++) { const e = i * 16; if (!A[e] && !A[e + 1] && !A[e + 2]) continue; v.push(i); const x = A[e + 12], z = A[e + 14]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z) } if (!v.length) { q.parent.remove(q); continue }
-    const k = Math.max(1, Math.min(7, Math.round(Math.sqrt(v.length / 220)))); for (const i of v) { const e = i * 16, a = Math.min(k - 1, (A[e + 12] - x0) / (x1 - x0 + 1e-6) * k | 0), d = Math.min(k - 1, (A[e + 14] - z0) / (z1 - z0 + 1e-6) * k | 0); (H[a * k + d] ??= []).push(i) }
-    for (const w of Object.values(H)) { const t = new T.InstancedMesh(g, q.material, w.length); let s = 0; w.forEach((i, j) => { q.getMatrixAt(i, m); t.setMatrixAt(j, m); s += Math.hypot(m.elements[4], m.elements[5], m.elements[6]); if (q.instanceColor) { q.getColorAt(i, c); t.setColorAt(j, c) } }); t.castShadow = q.castShadow; t.receiveShadow = q.receiveShadow; t.position.copy(q.position); t.quaternion.copy(q.quaternion); t.scale.copy(q.scale); t.computeBoundingSphere(); t.boundingSphere.radius += .3; q.parent.add(t); R.push({ q: t, a: g, b: u.lo, h: u.alto * s / w.length, px: u.px }) } q.parent.remove(q); q.dispose()
-  } S.updateMatrixWorld(true); const p = new T.Vector3(); for (const r of R) { r.s = r.q.boundingSphere.clone().applyMatrix4(r.q.matrixWorld); r.h *= r.q.matrixWorld.getMaxScaleOnAxis() } return () => { for (const r of R) { const d = Math.max(.1, p.copy(r.s.center).sub(VIS.pos).length() - r.s.radius); r.q.geometry = r.h * VIS.k / d < r.px ? r.b : r.a } }
+    const n = q.count, A = q.instanceMatrix.array, H = {}, u = q.geometry.userData, g = q.geometry; const N = []; for (let z = g; z; z = z.userData.lo) N.push([z, z.userData.lo ? z.userData.px : 0]); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, v = []; for (let i = 0; i < n; i++) { const e = i * 16; if (!A[e] && !A[e + 1] && !A[e + 2]) continue; v.push(i); const x = A[e + 12], z = A[e + 14]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z) } if (!v.length) { q.parent.remove(q); continue }
+    const k = Math.max(1, Math.min(u.ch ? 10 : 7, Math.round(Math.sqrt(v.length / (u.ch || 220))))); for (const i of v) { const e = i * 16, a = Math.min(k - 1, (A[e + 12] - x0) / (x1 - x0 + 1e-6) * k | 0), d = Math.min(k - 1, (A[e + 14] - z0) / (z1 - z0 + 1e-6) * k | 0); (H[a * k + d] ??= []).push(i) }
+    for (const w of Object.values(H)) { const t = new T.InstancedMesh(g, q.material, w.length); let s = 0; w.forEach((i, j) => { q.getMatrixAt(i, m); t.setMatrixAt(j, m); s += Math.hypot(m.elements[4], m.elements[5], m.elements[6]); if (q.instanceColor) { q.getColorAt(i, c); t.setColorAt(j, c) } }); t.castShadow = q.castShadow; t.receiveShadow = q.receiveShadow; t.position.copy(q.position); t.quaternion.copy(q.quaternion); t.scale.copy(q.scale); t.computeBoundingSphere(); t.boundingSphere.radius += .3; q.parent.add(t); R.push({ q: t, N, m: q.material, l: lejos(q.material), h: u.alto * s / w.length }) } q.parent.remove(q); q.dispose()
+  } S.updateMatrixWorld(true); const p = new T.Vector3(); for (const r of R) { r.s = r.q.boundingSphere.clone().applyMatrix4(r.q.matrixWorld); r.h *= r.q.matrixWorld.getMaxScaleOnAxis(); if (r.l !== r.m) r.q.material = [r.m, r.l] } return () => { for (const r of R) { const d = Math.max(.1, p.copy(r.s.center).sub(VIS.pos).length() - r.s.radius); const k = r.h * VIS.k / d; let i = 0; while (k < r.N[i][1]) i++; r.q.geometry = r.N[i][0]; r.q.material = k < 130 ? r.l : r.m } }
 }
 // Cielo con nubes y sol
 export function sky(o) {

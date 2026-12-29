@@ -14,6 +14,7 @@
 - **Música de las finales**: una pieza de orquesta y coro para la entrada, que cae justo con la ceremonia, la salida de cada equipo y la copa, y un himno de campeones que arranca al levantar el trofeo y sigue en la rúa.
 - **Rúa** sin banderas en las fachadas.
 - **Movimiento** (`cine3d/humano.js`): capturas sin temblor ni tirón al repetirse, paso suave de un gesto a otro, pie de apoyo fijo, parpadeo y respiración. El público agita los brazos. Pulso y desenfoque de cámara.
+- **Público más ligero** (`lejos` y `trocea` en `base.js`, `mota` en `gente.js`): hasta cinco niveles de detalle, luz por vértice de lejos y dibujo de cerca a lejos. Entre un 18 y un 38 % menos de triángulos con la misma imagen.
 - **Luces y sombras** (`base.js`, `post.js`, `estadio.js`): contraluz con el color del equipo, menos neblina, sombras nítidas al contacto y suaves de lejos, y pliegues en la ropa.
 - **Revisión de fallos** con un robot que pulsa al azar por todo el juego, en los tres idiomas y desde cada tipo de partida:
   - Escala de la interfaz: por encima de lo que cabía, los botones se salían por la derecha y por abajo (`zoomFit`). Ahora se ajusta a la ventana.

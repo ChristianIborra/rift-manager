@@ -1,5 +1,9 @@
 # Cambios
 
+## 2.14.1
+
+- **Actualizar desde cualquier versión**: los programas instalados desde la 2.1.0 pasan de una vez a la última, sin zip nuevo. `programa` vuelve a 1 en `version.json` y no debe subir.
+
 ## 2.14.0
 
 - **Título en el estadio** (`gloria` en `cine3d/estadio.js`): carrera hacia la copa, estadio a oscuras con los móviles encendidos, redoble, el capitán la levanta y estallan confeti, petardos, llamas y fuegos. Tifos con el escudo. En Worlds la copa baja del techo. Contra el gran rival, su grada se vacía.

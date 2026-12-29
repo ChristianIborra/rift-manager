@@ -1,16 +1,16 @@
 {
-  "version": "2.14.0",
-  "programa": 3,
+  "version": "2.14.1",
+  "programa": 1,
   "novedades": [
+    "El juego se actualiza de una vez a la última versión aunque tengas una muy antigua, sin descargar otro zip.",
     "Ganar un título es otra cosa: tus jugadores salen a por la copa en el estadio lleno, con redoble, confeti, petardos, fuegos, tifos y la ovación.",
-    "Música nueva de orquesta y coro para la entrada de las finales y para levantar la copa.",
+    "Música nueva de orquesta y coro, y tambores, para la entrada de las finales y para levantar la copa.",
     "Arreglado: al ganar la última final del año, como los Worlds, no salía ninguna cinemática.",
     "En los títulos grandes, rúa en autobús por la ciudad. El MVP de la final recibe su trofeo y tu primer título repasa cómo empezaste.",
     "Fin de año en la oficina, con las copas de la temporada encendiéndose una a una.",
     "Estatus de campeón: los patrocinadores suben con tus títulos. Si encadenas varios, lo cuentan la prensa y las redes.",
     "Narrador neutral que reacciona: rachas, cambios de líder, remontadas y lo igualada que va la partida.",
     "Las cinemáticas cargan antes, ya no se saltan solas y al saltarlas se calla el sonido. Se saltan con el botón o con Escape.",
-    "Tambores en la ceremonia de apertura y escudos que se ven bien en todas las pantallas.",
     "Campamentos de la jungla en su sitio y avance de semana a prueba de despistes: nunca se come tu partido.",
     "Cinemáticas más ligeras y con mejor imagen: movimientos fluidos, luces de contorno, sombras más reales y pliegues en la ropa.",
     "Revisión de fallos: la interfaz ampliada ya no deja botones fuera de la pantalla, «Empezar la partida» siempre a la vista y países que faltaban."

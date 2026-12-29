@@ -25,7 +25,7 @@ Los programas ya instalados se actualizan solos desde la rama `main`. El reposit
 2. **Al final**, sube el número de `version` en `juego/version.json` (por ejemplo, de `2.1.0` a `2.2.0`) y escribe las `novedades`.
 3. En unos minutos, el juego avisará a cada jugador la próxima vez que lo abra.
 
-El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se reparten así: hay que crear el programa otra vez, subir `programa` en `juego/version.json` y `PROGRAMA` en `escritorio/actualizar.js`, y publicar el zip en Releases.
+El aviso solo sale cuando cambia ese número. Cualquier programa desde la 2.1.0 salta directo a la última versión. Los cambios en `escritorio/` no se reparten así: hay que crear el programa otra vez y publicar el zip. `programa` en `juego/version.json` se queda en 1 para no dejar fuera a los programas antiguos, y el juego comprueba si existe cada función del programa antes de usarla (`APP?.funcion`).
 
 ## Carpetas
 

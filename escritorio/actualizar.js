@@ -1,6 +1,8 @@
 // Actualización del juego desde GitHub. Solo cambia los archivos de juego/; el programa de Windows no se toca.
 const fs = require('fs'), path = require('path'), crypto = require('crypto'), vm = require('vm'), montar = require('./montar.js');
-const PROGRAMA = 3; // sube solo cuando haga falta repartir un zip nuevo
+// version.json dice con «programa» el más antiguo capaz de abrir el juego. Se queda en 1: así cualquier programa desde la 2.1.0 salta directo
+// a la última versión. Lo nuevo que dependa del programa se usa con APP?.funcion, y si no está el juego sigue sin ello.
+const PROGRAMA = 3;
 const num = v => /^\d+\.\d+\.\d+$/.test(v) ? v.split('.').map(Number) : null;
 const mayor = (a, b) => { a = num(a); b = num(b); if (!a) return false; if (!b) return true; for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i]; return false };
 const leer = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch { return null } };

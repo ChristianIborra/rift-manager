@@ -1490,6 +1490,7 @@ window.TEXTOS = [
 ["Después:","Després:","Next:"],
 ["A ellos: sin daño mágico: se comprarán armadura","A ells: sense dany màgic: es compraran armadura","Them: no magic damage: we'll buy armour"],
 ["{}, por la plaza. {}","{}, per la plaça. {}","{}, for the spot. {}"],
+["La música de las finales está compuesta para el juego con muestras de VSCO 2 Community Edition (CC0) y el coro de FluidR3 GM, de Frank Wen, en la versión de Benjamin Gleitzman, con licencia CC BY 3.0.","La música de les finals està composta per al joc amb mostres de VSCO 2 Community Edition (CC0) i el cor de FluidR3 GM, de Frank Wen, en la versió de Benjamin Gleitzman, amb llicència CC BY 3.0.","The finals music was composed for the game with samples from VSCO 2 Community Edition (CC0) and the FluidR3 GM choir by Frank Wen, in Benjamin Gleitzman's version, licensed under CC BY 3.0."],
 ["Lo bien que juegan juntos los cinco titulares.","Com de bé juguen junts els cinc titulars.","How well your five starters play together."],
 ["Sube con cada serie del mismo cinco y con entrenos de macro o teamfight. Baja al cambiarlo.","Puja amb cada sèrie del mateix cinc i amb entrenaments de macro o teamfight. Baixa si el canvies.","Rises with every series the same five play and with macro or teamfight training. Drops when you change them."],
 ["El ánimo del jugador. Con la moral alta rinde y mejora más.","L'ànim del jugador. Amb la moral alta rendeix i millora més.","The player's mood. With high morale he performs and improves more."],

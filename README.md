@@ -38,6 +38,7 @@ El aviso solo sale cuando cambia ese número. Los cambios en `escritorio/` no se
 | `juego/planes.js` | Plan de partida por fases y composiciones entrenadas |
 | `juego/calendario.js` | Calendario de partidos |
 | `juego/voz1.js`, `juego/voz2.js` | Voz del narrador en español (frases y equipos, jugadores). Sintética: Piper con el corpus [Sharvard](https://datashare.ed.ac.uk/handle/10283/574), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| `juego/musica.js` | Música de las finales, compuesta para el juego. Orquesta: [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) (CC0). Coro: FluidR3 GM, de Frank Wen, en [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 | `juego/serie.js` | Repetición, vestuario entre mapas, estudio del rival y narrador |
 | `juego/vitrina.js` | Camiseta, sala de trofeos, situaciones y comparar |
 | `juego/ayuda.js` | Ayuda al pasar el ratón y copias por temporada |

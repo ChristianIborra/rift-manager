@@ -11,6 +11,8 @@
 - **Saltar**: solo con el botón o el teclado. Antes, un clic dado mientras cargaba se ejecutaba después y la saltaba. Al saltar se calla todo lo que sonaba.
 - **Optimización**: público, estadios, personas y ciudades con menos detalle de lejos y sin dibujar lo que no se ve.
 - Tambores con sonido, escudos con borde claro en las pantallas, campamentos de la jungla en su claro y protección en «Avanzar semana».
+- **Música de las finales**: una pieza de orquesta y coro para la entrada, que cae justo con la ceremonia, la salida de cada equipo y la copa, y un himno de campeones que arranca al levantar el trofeo y sigue en la rúa.
+- **Rúa** sin banderas en las fachadas.
 - **Revisión de fallos** con un robot que pulsa al azar por todo el juego, en los tres idiomas y desde cada tipo de partida:
   - Escala de la interfaz: por encima de lo que cabía, los botones se salían por la derecha y por abajo (`zoomFit`). Ahora se ajusta a la ventana.
   - «Empezar la partida» queda fija abajo tras el draft. Antes había que bajar a buscarla.

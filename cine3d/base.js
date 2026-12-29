@@ -2,6 +2,16 @@ import * as T from 'three'; export { T };
 // Calidad: q 0 baja, 1 media, 2 alta
 export const CAL = { q: 2, som: 4096, gente: 1 }; export const calidad = q => Object.assign(CAL, [{ q: 0, som: 1024, gente: .4 }, { q: 1, som: 2048, gente: .7 }, { q: 2, som: 4096, gente: 1 }][q] || {});
 export const V = (x, y, z) => new T.Vector3(x, y, z), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k, sm = x => { x = cl(x); return x * x * (3 - 2 * x) }, io = x => { x = cl(x); return x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2 };
+// Sombras que se abren con la distancia: nítidas donde algo toca el suelo y suaves cuando la luz viene de lejos
+T.ShaderChunk.shadowmap_pars_fragment = T.ShaderChunk.shadowmap_pars_fragment.replace(/#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \)[\s\S]*?#elif defined\( SHADOWMAP_TYPE_VSM \)/, `#elif defined( SHADOWMAP_TYPE_PCF_SOFT )
+      {vec2 tx=1./shadowMapSize;float an=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),z=shadowCoord.z,bz=0.,bn=0.;mat2 rt=mat2(cos(an),sin(an),-sin(an),cos(an));bool per=abs(shadowCoord.w-1.)>1e-4;
+      for(int i=0;i<8;i++){float a=float(i)*2.39996;vec2 o=rt*vec2(cos(a),sin(a))*sqrt((float(i)+.5)/8.)*tx*9.;float d=unpackRGBAToDepth(texture2D(shadowMap,shadowCoord.xy+o));if(d<z){bz+=d;bn+=1.;}}
+      if(bn>0.){bz/=bn;float r=per?(1.05-bz)/max(1.05-z,.002)-1.:(z-bz)*9.;r=clamp(r*46.,1.15,9.);shadow=0.;for(int i=0;i<14;i++){float a=float(i)*2.39996+1.;vec2 o=rt*vec2(cos(a),sin(a))*sqrt((float(i)+.5)/14.)*tx*r;shadow+=texture2DCompare(shadowMap,shadowCoord.xy+o,z);}shadow/=14.;}}
+      #elif defined( SHADOWMAP_TYPE_VSM )`);
+// Contraluz: dibuja el borde de las personas para separarlas del fondo. a: color por la izquierda; b: por la derecha
+export const RIM = { rA: { value: new T.Color(0, 0, 0) }, rB: { value: new T.Color(0, 0, 0) } };
+export const borde = (s, k = 1) => { Object.assign(s.uniforms, RIM); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 rA,rB;').replace('#include <opaque_fragment>', `{vec3 rn=normalize(normal),rv=normalize(vViewPosition);float rf=pow(1.-clamp(abs(dot(rn,rv)),0.,1.),2.6),ru=smoothstep(-.55,.7,rn.y);outgoingLight+=(rA*smoothstep(.1,-.75,rn.x)+rB*smoothstep(-.1,.75,rn.x)+(rA+rB)*.22*smoothstep(.2,1.,rn.y))*rf*ru*${k.toFixed(2)}*(diffuseColor.rgb*.75+.16);}
+      #include <opaque_fragment>`) };
 let sd = 11; export const seed = n => sd = n, R = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296 }, U = (a, b) => a + R() * (b - a), pick = a => a[R() * a.length | 0];
 export const tex = (w, h, f, o = {}) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = o.clamp ? T.ClampToEdgeWrapping : T.RepeatWrapping; t.anisotropy = CAL.q ? 16 : 4; if (!o.lin) t.colorSpace = T.SRGBColorSpace; if (o.rep) t.repeat.set(...o.rep); return t };
 // Materiales con detalle propio: relieve fino, manchas y brillo desigual, calculados en metros para que valgan en cualquier objeto. La rugosidad se guarda en el alfa para los reflejos
@@ -28,7 +38,7 @@ export const std = (color, o = {}) => { const m = new T.MeshStandardMaterial({ c
 export const mesh = (g, m, x = 0, y = 0, z = 0, sh = 1) => { const q = new T.Mesh(g, m); q.position.set(x, y, z); if (sh) q.castShadow = q.receiveShadow = true; return q };
 export function inst(g, m, L, sh = 1) { const q = new T.InstancedMesh(g, m, L.length), o = new T.Object3D(), c = new T.Color(); L.forEach((e, i) => { o.position.set(e.x || 0, e.y || 0, e.z || 0); o.rotation.set(e.rx || 0, e.ry || 0, e.rz || 0); const s = e.s ?? 1; o.scale.set(s * (e.sx ?? 1), s * (e.sy ?? 1), s * (e.sz ?? 1)); o.updateMatrix(); q.setMatrixAt(i, o.matrix); if (e.c != null) q.setColorAt(i, c.set(e.c)) }); if (sh) q.castShadow = q.receiveShadow = true; q.frustumCulled = false; return q }
 // Cámara del último fotograma, para no mover ni dibujar lo que no se ve
-export const VIS = { C: null, fr: new T.Frustum(), pos: new T.Vector3(), k: 1, pon(C) { this.C = C; C.updateMatrixWorld(); this.fr.setFromProjectionMatrix(M0.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); this.pos.setFromMatrixPosition(C.matrixWorld); this.k = 540 / Math.tan(C.fov * Math.PI / 360) } }; const M0 = new T.Matrix4();
+export const VIS = { t: 0, C: null, fr: new T.Frustum(), pos: new T.Vector3(), k: 1, pon(C) { this.C = C; C.updateMatrixWorld(); this.fr.setFromProjectionMatrix(M0.multiplyMatrices(C.projectionMatrix, C.matrixWorldInverse)); this.pos.setFromMatrixPosition(C.matrixWorld); this.k = 540 / Math.tan(C.fov * Math.PI / 360) } }; const M0 = new T.Matrix4();
 // Parte los grupos grandes de árboles o de público en trozos: así se saltan los que quedan fuera de cámara y los lejanos usan una figura más simple.
 // La geometría lleva en userData: lo (figura simple), alto (altura) y px (por debajo de cuántos puntos de alto en pantalla se cambia)
 export function trocea(S) {
